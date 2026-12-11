@@ -1,0 +1,12 @@
+{
+  "name": "community-idle-miniprogram",
+  "version": "0.1.0",
+  "description": "小区闲置买卖小程序 · 小程序端（微信开发者工具 useCompilerPlugins=typescript 直接编译 TS，无运行时 npm 依赖，本文件仅装开发期类型）",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "miniprogram-api-typings": "^4.0.5",
+    "typescript": "^5.5.4"
+  }
+}

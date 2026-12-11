@@ -1,0 +1,27 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-title">小区闲置</view>
+    <view class="hero-sub">邻里好物 · 面交放心（M1 骨架已就绪）</view>
+  </view>
+
+  <view class="session-card" wx:if="{{nickname || avatarUrl}}">
+    <image class="session-avatar" src="{{avatarUrl}}" mode="aspectFill" wx:if="{{avatarUrl}}" />
+    <view class="session-name">{{nickname || '邻居'}}</view>
+    <view class="session-tag">已准入</view>
+  </view>
+
+  <view class="placeholder-page">
+    <view class="placeholder-icon">🛋️</view>
+    <view class="placeholder-title">物品列表（M2 上线）</view>
+    <view class="placeholder-desc">首页瀑布流、分类筛选、关键词搜索将在 M2 实现，本页为骨架占位。</view>
+  </view>
+
+  <view class="check-card">
+    <view class="check-title">环境自检（开发用）</view>
+    <view class="check-desc">探测云开发环境与 5 个数据库集合是否就绪</view>
+    <button class="check-btn" size="mini" loading="{{checking}}" bindtap="runSetupCheck">
+      {{checkDone && !checkOk ? '再测一次' : '开始自检'}}
+    </button>
+    <view class="check-result {{checkOk ? 'ok' : 'bad'}}" wx:if="{{checkDone}}">{{checkText}}</view>
+  </view>
+</view>

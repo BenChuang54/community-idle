@@ -1,0 +1,21 @@
+<view class="page">
+  <view class="profile-card" wx:if="{{session}}">
+    <image class="avatar" src="{{session.avatarUrl}}" mode="aspectFill" wx:if="{{session.avatarUrl}}" />
+    <view class="avatar avatar-empty" wx:else>👤</view>
+    <view class="info">
+      <view class="name">{{session.nickname || '未设置昵称'}}</view>
+      <view class="openid">openid：{{session.openid}}</view>
+    </view>
+    <view class="tag">{{session.role === 'admin' ? '管理员' : '邻居'}}</view>
+  </view>
+
+  <view class="entries">
+    <view class="entry muted">我的发布（M2）</view>
+    <view class="entry muted">已卖出（M2）</view>
+    <view class="entry muted">收藏（M2）</view>
+    <view class="entry muted">举报记录（M2）</view>
+    <view class="entry muted">设置（M2）</view>
+  </view>
+
+  <button class="reset-btn" bindtap="onReset">重置本地数据（重新走首次进入流程）</button>
+</view>

@@ -1,0 +1,33 @@
+<view class="page">
+  <view class="brand">
+    <view class="brand-title">完善个人资料</view>
+    <view class="brand-sub">让邻居认识你 · 也可以先跳过，之后在「我的」里补</view>
+  </view>
+
+  <view class="form-card">
+    <view class="row">
+      <view class="row-label">头像</view>
+      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <image class="avatar-img" src="{{avatarTempPath}}" mode="aspectFill" wx:if="{{avatarTempPath}}" />
+        <view class="avatar-plus" wx:else>＋</view>
+      </button>
+    </view>
+
+    <view class="row">
+      <view class="row-label">昵称</view>
+      <input
+        class="nickname-input"
+        type="nickname"
+        placeholder="请输入昵称"
+        value="{{nickname}}"
+        bindinput="onNicknameInput"
+      />
+    </view>
+
+    <button class="save-btn" loading="{{saving}}" bindtap="onSaveTap">
+      {{uploading ? '头像上传中…' : '保存进入'}}
+    </button>
+    <button class="skip-btn" bindtap="onSkipTap" disabled="{{saving}}">先跳过</button>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+  </view>
+</view>

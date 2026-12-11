@@ -1,0 +1,5 @@
+<view class="placeholder-page">
+  <view class="placeholder-icon">📦</view>
+  <view class="placeholder-title">发布闲置（M2 上线）</view>
+  <view class="placeholder-desc">图片 ≤3 张 + 标题 + 描述 + 分类 + 价格 + 新旧程度，发布前过内容安全审核，将在 M2 实现。</view>
+</view>

@@ -1,0 +1,24 @@
+<view class="page">
+  <view class="brand">
+    <view class="brand-icon">🏘️</view>
+    <view class="brand-title">小区闲置</view>
+    <view class="brand-sub">仅限本小区居民 · 凭邀请码进入</view>
+  </view>
+
+  <view class="form-card">
+    <view class="field-label">邀请码</view>
+    <input
+      class="field-input"
+      placeholder="请输入邀请码"
+      value="{{code}}"
+      confirm-type="done"
+      bindinput="onCodeInput"
+      bindconfirm="onSubmit"
+    />
+    <view class="hint">{{hint}}</view>
+    <button class="submit-btn" loading="{{submitting}}" bindtap="onSubmit">进入小区</button>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+  </view>
+
+  <view class="dev-info" wx:if="{{openid}}">开发信息：你的 openid 已建档（{{openid}}），等待邀请码验证</view>
+</view>

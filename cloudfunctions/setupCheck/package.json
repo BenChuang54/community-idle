@@ -1,0 +1,9 @@
+{
+  "name": "setupCheck",
+  "version": "1.0.0",
+  "description": "环境自检：探测 5 个集合是否建齐",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

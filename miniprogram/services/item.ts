@@ -12,6 +12,7 @@ export interface IPublishPayload {
   images: string[]
 }
 
+// TODO(M3-内容安全): 发布唯一入口，接 msgSecCheck(标题/描述) + mediaCheckAsync(图片)，见 utils/moderation.ts
 export function publishItem(payload: IPublishPayload): Promise<ICloudResult<{ itemId: string }>> {
   return callCloud('item', { action: 'publish', ...payload })
 }

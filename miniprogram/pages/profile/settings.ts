@@ -1,4 +1,4 @@
-// pages/me/settings.ts — 设置页（TONG-54 §4.8 编辑资料）
+// pages/profile/settings.ts — 设置页（TONG-54 §4.8 编辑资料）
 // 头像用 button open-type=chooseAvatar，昵称用 input type=nickname（不额外弹授权）
 import { updateProfile, uploadAvatar } from '../../services/user'
 

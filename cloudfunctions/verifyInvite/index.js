@@ -33,6 +33,13 @@ exports.main = async (event) => {
     return { ok: false, msg: '邀请码无效，请向管理员确认' }
   }
 
+  // 封禁用户不得重新准入（与 login 的 banned 拦截对齐，防封禁后用旧码解锁）
+  const me = await db.collection('users').where({ openid: OPENID }).limit(1).get()
+  const self = me.data[0]
+  if (self && self.status === 'banned') {
+    return { ok: false, msg: '账号已被封禁，如有疑问请联系管理员' }
+  }
+
   const updated = await db
     .collection('users')
     .where({ openid: OPENID })

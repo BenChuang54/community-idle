@@ -1,18 +1,18 @@
 {
   "pages": [
-    "pages/home/index",
-    "pages/publish/index",
-    "pages/messages/index",
-    "pages/me/index",
+    "pages/index/index",
+    "pages/publish/publish",
+    "pages/messages/messages",
+    "pages/profile/profile",
     "pages/login/login",
     "pages/setup/setup",
     "pages/search/index",
     "pages/item/detail",
     "pages/chat/index",
-    "pages/me/settings",
-    "pages/me/my-items",
-    "pages/me/favorites",
-    "pages/me/reports",
+    "pages/profile/settings",
+    "pages/profile/my-items",
+    "pages/profile/favorites",
+    "pages/profile/reports",
     "pages/admin/index"
   ],
   "window": {
@@ -29,25 +29,25 @@
     "borderStyle": "black",
     "list": [
       {
-        "pagePath": "pages/home/index",
+        "pagePath": "pages/index/index",
         "text": "首页",
         "iconPath": "assets/tabbar/home.png",
         "selectedIconPath": "assets/tabbar/home-active.png"
       },
       {
-        "pagePath": "pages/publish/index",
+        "pagePath": "pages/publish/publish",
         "text": "发布",
         "iconPath": "assets/tabbar/publish.png",
         "selectedIconPath": "assets/tabbar/publish-active.png"
       },
       {
-        "pagePath": "pages/messages/index",
+        "pagePath": "pages/messages/messages",
         "text": "消息",
         "iconPath": "assets/tabbar/messages.png",
         "selectedIconPath": "assets/tabbar/messages-active.png"
       },
       {
-        "pagePath": "pages/me/index",
+        "pagePath": "pages/profile/profile",
         "text": "我的",
         "iconPath": "assets/tabbar/profile.png",
         "selectedIconPath": "assets/tabbar/profile-active.png"

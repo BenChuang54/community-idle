@@ -1,4 +1,4 @@
-// pages/me/my-items.ts — 我的发布（TONG-54 §4.6）
+// pages/profile/my-items.ts — 我的发布（TONG-54 §4.6）
 // segmented 在售/已卖出 + item-row 列表 + 标记卖出/重新上架（confirm modal，§3.7）
 import { myItems, markSold } from '../../services/item'
 
@@ -91,6 +91,6 @@ Page({
   },
 
   onEmptyBtn() {
-    wx.switchTab({ url: '/pages/publish/index' })
+    wx.switchTab({ url: '/pages/publish/publish' })
   },
 })

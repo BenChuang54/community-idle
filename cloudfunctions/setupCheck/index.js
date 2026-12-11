@@ -35,7 +35,8 @@ exports.main = async () => {
     }
   }
 
-  // 播种 config 默认文档（幂等）：invite=默认邀请码 XIAOQU-2026；admin=空白名单
+  // 播种 config 默认文档（幂等）：invite=默认邀请码 XIAOQU-2026
+  // （管理员不走 config 白名单：users.role 由老板在控制台直接维护，见裁定）
   const seeded = []
   const seedFailed = []
   const seed = async (id, data) => {
@@ -52,7 +53,6 @@ exports.main = async () => {
   }
   if (present.includes('config')) {
     await seed('invite', { code: 'XIAOQU-2026', active: true, usedCount: 0 })
-    await seed('admin', { openids: [] })
   }
 
   return {

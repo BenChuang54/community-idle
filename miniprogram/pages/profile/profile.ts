@@ -1,4 +1,4 @@
-// pages/me/index.ts — 个人中心（TONG-54 §4.6）
+// pages/profile/profile.ts — 个人中心（TONG-54 §4.6）
 // 头部(128rpx头像+昵称+编辑资料) + 统计条3列(在售/已卖出/收藏) + cell 组 + 管理员入口
 import { itemStats } from '../../services/item'
 
@@ -31,21 +31,21 @@ Page({
     if (!s || !s.admitted) {
       wx.navigateTo({ url: '/pages/login/login' })
     } else {
-      wx.navigateTo({ url: '/pages/me/settings' })
+      wx.navigateTo({ url: '/pages/profile/settings' })
     }
   },
 
   onMyItems() {
-    wx.navigateTo({ url: '/pages/me/my-items' })
+    wx.navigateTo({ url: '/pages/profile/my-items' })
   },
   onFavorites() {
-    wx.navigateTo({ url: '/pages/me/favorites' })
+    wx.navigateTo({ url: '/pages/profile/favorites' })
   },
   onReports() {
-    wx.navigateTo({ url: '/pages/me/reports' })
+    wx.navigateTo({ url: '/pages/profile/reports' })
   },
   onSettings() {
-    wx.navigateTo({ url: '/pages/me/settings' })
+    wx.navigateTo({ url: '/pages/profile/settings' })
   },
   onAdmin() {
     wx.navigateTo({ url: '/pages/admin/index' })

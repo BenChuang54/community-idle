@@ -96,7 +96,7 @@ Page({
   async onChat() {
     if (!this.data.item) return
     if (this.data.mine) {
-      wx.navigateTo({ url: '/pages/me/my-items' })
+      wx.navigateTo({ url: '/pages/profile/my-items' })
       return
     }
     if (this.data.item.status === 'sold') {

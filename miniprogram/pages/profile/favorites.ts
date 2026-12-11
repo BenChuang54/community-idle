@@ -1,4 +1,4 @@
-// pages/me/favorites.ts — 我的收藏（§4.6：favList 倒序，点行回详情）
+// pages/profile/favorites.ts — 我的收藏（§4.6：favList 倒序，点行回详情）
 import { favList } from '../../services/item'
 
 Page({
@@ -30,6 +30,6 @@ Page({
   },
 
   goHome() {
-    wx.switchTab({ url: '/pages/home/index' })
+    wx.switchTab({ url: '/pages/index/index' })
   },
 })

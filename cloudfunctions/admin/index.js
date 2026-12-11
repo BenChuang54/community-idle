@@ -1,12 +1,10 @@
 // cloudfunctions/admin/index.js — 极简管理域（每个 action 都过管理员守卫）
-// 白名单：config doc('admin') = {openids:[...]}；缺文档时用 FALLBACK_ADMINS 兜底（部署后从控制台补）
+// M2 裁定：管理员 = users.role==='admin'（老板在云开发控制台直接改 users 文档，无白名单文档）
 const cloud = require('wx-server-sdk')
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const db = cloud.database()
 const _ = db.command
-
-const FALLBACK_ADMINS = ['ovjJPxshfbR3Fx-YXqTvQTg8Llio'] // E2E 自举：本机 DevTools 登录账号（老板）；长期方案=控制台维护 config.admin 文档，届时可清空
 
 function fail(msg) {
   return { ok: false, msg, data: null }
@@ -16,11 +14,10 @@ function ok(data, msg) {
 }
 
 async function isAdmin(openid) {
-  if (FALLBACK_ADMINS.includes(openid)) return true
   try {
-    const res = await db.collection('config').doc('admin').get()
-    const openids = res.data && Array.isArray(res.data.openids) ? res.data.openids : []
-    return openids.includes(openid)
+    const res = await db.collection('users').where({ openid }).limit(1).get()
+    const u = res.data[0]
+    return !!u && u.role === 'admin'
   } catch (e) {
     return false
   }

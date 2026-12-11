@@ -1,4 +1,4 @@
-// pages/home/index.ts — 首页瀑布流 + 分类筛选 + 免费快捷筛选（§4.1）
+// pages/index/index.ts — 首页瀑布流 + 分类筛选 + 免费快捷筛选（§4.1）
 // L0 近似说明：规范要求按累计高度分配双列，原生小程序无法预渲染测高，实现为奇偶轮转
 import { listItems } from '../../services/item'
 import { FILTER_CHIPS } from '../../utils/constants'
@@ -108,6 +108,6 @@ Page({
   },
 
   onEmptyBtn() {
-    wx.switchTab({ url: '/pages/publish/index' })
+    wx.switchTab({ url: '/pages/publish/publish' })
   },
 })

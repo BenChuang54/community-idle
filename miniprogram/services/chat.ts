@@ -21,10 +21,12 @@ export function markRead(chatId: string): Promise<ICloudResult<null>> {
   return callCloud('chat', { action: 'read', chatId })
 }
 
+// TODO(M3-内容安全): 文本消息唯一入口，接 msgSecCheck，见 utils/moderation.ts
 export function sendText(chatId: string, text: string): Promise<ICloudResult<{ at: number }>> {
   return callCloud('chat', { action: 'sendText', chatId, text })
 }
 
+// TODO(M3-内容安全): 图片消息唯一入口，接 mediaCheckAsync，见 utils/moderation.ts
 export function sendImageMsg(chatId: string, fileID: string): Promise<ICloudResult<{ at: number }>> {
   return callCloud('chat', { action: 'sendImage', chatId, fileID })
 }

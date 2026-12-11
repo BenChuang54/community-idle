@@ -1,4 +1,4 @@
-// pages/me/reports.ts — 我的举报记录（§4.6）
+// pages/profile/reports.ts — 我的举报记录（§4.6）
 import { myReports } from '../../services/report'
 import { fmtRelative } from '../../utils/time'
 
@@ -39,7 +39,7 @@ Page({
 
   /** 点快照图回物品详情（可能已下架：详情页自行报错） */
   goHome() {
-    wx.switchTab({ url: '/pages/home/index' })
+    wx.switchTab({ url: '/pages/index/index' })
   },
 
   onReportTap(e: WechatMiniprogram.TouchEvent) {

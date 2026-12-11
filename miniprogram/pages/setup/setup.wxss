@@ -1,0 +1,96 @@
+.page {
+  min-height: 100vh;
+  padding: 100rpx 48rpx 60rpx;
+  box-sizing: border-box;
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 60rpx;
+}
+
+.brand-title {
+  font-size: 40rpx;
+  font-weight: 700;
+}
+
+.brand-sub {
+  font-size: 26rpx;
+  color: #9a9a9a;
+  margin-top: 12rpx;
+}
+
+.form-card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 20rpx 32rpx;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  padding: 32rpx 0;
+  border-bottom: 1rpx solid #f2f2f2;
+}
+
+.row-label {
+  width: 140rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.avatar-btn {
+  width: 110rpx;
+  height: 110rpx;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  background: #f6f6f6;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-btn::after {
+  border: none;
+}
+
+.avatar-img {
+  width: 110rpx;
+  height: 110rpx;
+}
+
+.avatar-plus {
+  font-size: 44rpx;
+  color: #b9b9b9;
+}
+
+.nickname-input {
+  flex: 1;
+  font-size: 30rpx;
+}
+
+.save-btn {
+  margin-top: 48rpx;
+  background: #07c160;
+  color: #ffffff;
+  border-radius: 14rpx;
+  font-size: 30rpx;
+}
+
+.skip-btn {
+  margin-top: 20rpx;
+  background: #ffffff;
+  color: #9a9a9a;
+  font-size: 28rpx;
+  border-radius: 14rpx;
+}
+
+.error {
+  margin-top: 20rpx;
+  font-size: 24rpx;
+  color: #fa5151;
+  line-height: 1.6;
+  word-break: break-all;
+}

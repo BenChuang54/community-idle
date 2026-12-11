@@ -1,0 +1,32 @@
+/* app.wxss — 全局样式（M1 骨架） */
+page {
+  background: #f6f6f6;
+  font-size: 28rpx;
+  color: #1a1a1a;
+}
+
+/* 占位页通用容器 */
+.placeholder-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 60rpx;
+  gap: 24rpx;
+}
+
+.placeholder-icon {
+  font-size: 96rpx;
+}
+
+.placeholder-title {
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.placeholder-desc {
+  font-size: 26rpx;
+  color: #9a9a9a;
+  text-align: center;
+  line-height: 1.6;
+}

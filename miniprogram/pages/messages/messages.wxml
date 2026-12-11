@@ -1,0 +1,5 @@
+<view class="placeholder-page">
+  <view class="placeholder-icon">💬</view>
+  <view class="placeholder-title">私信会话（M2 上线）</view>
+  <view class="placeholder-desc">会话列表 + 聊天页（文本/图片 + 面交约定卡片 + 3 秒轮询），将在 M2 实现。</view>
+</view>

@@ -1,0 +1,9 @@
+{
+  "name": "updateProfile",
+  "version": "1.0.0",
+  "description": "保存昵称/头像到 users",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

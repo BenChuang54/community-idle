@@ -16,12 +16,14 @@ export function updateProfile(profile: { nickname?: string; avatarFileID?: strin
   return callCloud('updateProfile', profile)
 }
 
-/** 环境自检：返回缺失的数据库集合清单（SETUP 第 2 步验证用） */
+/** 环境自检：探测并自动补建缺失集合（SETUP 第 2 步验证用） */
 export function setupCheck(): Promise<{
   ok: boolean
   env: string
   openid: string
-  missingCollections: string[]
+  presentCollections: string[]
+  createdCollections: string[]
+  createFailed: { name: string; errMsg: string }[]
 }> {
   return callCloud('setupCheck')
 }

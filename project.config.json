@@ -1,5 +1,5 @@
 {
-  "description": "小区闲置买卖微信小程序（M1 骨架）。appid 为 touristappid = 微信开发者工具「测试号」，打开即可运行；主体注册完成后替换为正式 AppID（本文件仅此一处改动）。",
+  "description": "小区闲置买卖微信小程序（M1 骨架）。appid 当前为 touristappid（游客模式占位）——注意：微信官方限制，测试号/游客模式【不能开通云开发】只能看页面 UI。跑通登录链路请填入正式 AppID（个人主体注册免费，见 SETUP.md 第 0 步）；正式个体户 AppID 到位后也只改这一处。",
   "appid": "touristappid",
   "projectname": "community-idle",
   "compileType": "miniprogram",

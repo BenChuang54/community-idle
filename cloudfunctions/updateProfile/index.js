@@ -16,10 +16,8 @@ exports.main = async (event) => {
     data.avatarUrl = event.avatarFileID
   }
 
-  if (!data.nickname && !data.avatarUrl) {
-    return { ok: false, msg: '没有可保存的资料' }
-  }
-
+  // 允许空资料（「先跳过」路径）：仅更新 updatedAt，标志用户看过本页；
+  // 必填校验在客户端 onSaveTap（至少昵称或头像，或点跳过），服务端不重复拒绝
   const updated = await db.collection('users').where({ openid: OPENID }).update({ data })
   if (!updated.stats || updated.stats.updated === 0) {
     return { ok: false, msg: '用户档案不存在，请重启小程序重新登录' }

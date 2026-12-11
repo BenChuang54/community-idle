@@ -30,6 +30,11 @@ exports.main = async (event) => {
   try {
     // ---------- 发布 ----------
     if (action === 'publish') {
+      // 退回项①：封禁用户禁止发布（服务端闭环，防缓存会话/直调云函数绕过 login 拦截）
+      const selfRes = await db.collection('users').where({ openid: OPENID }).limit(1).get()
+      if (selfRes.data[0] && selfRes.data[0].status === 'banned') {
+        return fail('账号已被封禁，无法发布物品，如有疑问请联系管理员')
+      }
       const title = String(event.title || '').trim()
       const desc = String(event.desc || '').trim()
       const category = String(event.category || '')

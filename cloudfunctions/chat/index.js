@@ -45,6 +45,17 @@ async function fetchPeerProfile(peerOpenid) {
   }
 }
 
+// 退回项①：发送/邀请类写操作前校验「自己」封禁状态（此前只拦对方被封，自己被封仍可直调云函数写入）
+async function assertNotSelfBanned(openid) {
+  try {
+    const u = await db.collection('users').where({ openid }).limit(1).get()
+    const doc = u.data[0]
+    return !!(doc && doc.status === 'banned')
+  } catch (e) {
+    return false
+  }
+}
+
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext()
   if (!OPENID) return fail('获取 openid 失败')
@@ -147,7 +158,8 @@ exports.main = async (event) => {
       const chat = await requireParticipant(chatId, OPENID)
       const now = Date.now()
       const other = (chat.participants || []).find((o) => o !== OPENID)
-      // 服务端兜底：对方被封禁时禁止继续发送（§5 提示条的服务端对偶）
+      // 服务端兜底：双方封禁校验——先自己（退回项①）、后对方（§5 提示条的服务端对偶）
+      if (await assertNotSelfBanned(OPENID)) return fail('账号已被封禁，无法发送消息，如有疑问请联系管理员')
       const peerState = await fetchPeerProfile(other)
       if (peerState.banned) return fail('对方账号已被封禁，无法继续对话')
       await db.collection('messages').add({
@@ -171,6 +183,10 @@ exports.main = async (event) => {
       const chat = await requireParticipant(chatId, OPENID)
       const now = Date.now()
       const other = (chat.participants || []).find((o) => o !== OPENID)
+      // 退回项①②：补齐与 sendText 同构的双方封禁校验（sendImage 此前两道都缺，先自己、后对方）
+      if (await assertNotSelfBanned(OPENID)) return fail('账号已被封禁，无法发送消息，如有疑问请联系管理员')
+      const peerState = await fetchPeerProfile(other)
+      if (peerState.banned) return fail('对方账号已被封禁，无法继续对话')
       await db.collection('messages').add({
         data: { chatId, from: OPENID, type: 'image', text: '[图片]', imageFileID: fileID, meet: null, createdAt: now },
       })
@@ -196,6 +212,8 @@ exports.main = async (event) => {
       const chat = await requireParticipant(chatId, OPENID)
       const now = Date.now()
       const other = (chat.participants || []).find((o) => o !== OPENID)
+      // 退回项①：自己被封禁不得再发面交邀请（与 sendText/sendImage 的自我校验对齐）
+      if (await assertNotSelfBanned(OPENID)) return fail('账号已被封禁，无法发起面交邀请，如有疑问请联系管理员')
       await db.collection('messages').add({
         data: {
           chatId,

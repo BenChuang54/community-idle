@@ -19,6 +19,16 @@
   border-radius: 50%;
   background: var(--bg-inset);
 }
+/* 无头像灰占位（§3.8） */
+.avatar-128.ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56rpx;
+  color: var(--text-3);
+  background: #ededed;
+  flex-shrink: 0;
+}
 .head-mid {
   flex: 1;
   min-width: 0;
@@ -29,10 +39,37 @@
   font-weight: 600;
   color: var(--text-1);
 }
+/* §4.6 楼栋 chip：$bg-inset 底 24rpx $text-2 */
+.b-chip {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: var(--sp-1);
+  padding: 4rpx 16rpx;
+  border-radius: var(--radius-full);
+  background: var(--bg-inset);
+  font-size: 24rpx;
+  color: var(--text-2);
+}
+/* §4.6 右侧「编辑资料 ›」24rpx $link */
+.edit-link {
+  font-size: 24rpx;
+  color: var(--link);
+  flex-shrink: 0;
+}
 .head-sub {
   font-size: 24rpx;
   color: var(--text-3);
   margin-top: var(--sp-1);
+}
+/* §4.6 管理员橙色小标签 */
+.admin-tag {
+  font-size: 20rpx;
+  color: #fa9d3b;
+  background: rgba(255, 195, 0, 0.15);
+  border-radius: var(--radius-full);
+  padding: 4rpx 12rpx;
+  margin-right: var(--sp-1);
+  flex-shrink: 0;
 }
 .empty-head .head-sub {
   line-height: 1.5;
@@ -55,8 +92,8 @@
   align-items: center;
 }
 .stat-num {
-  font-size: 40rpx;
-  font-weight: bold;
+  font-size: 34rpx;
+  font-weight: 600;
   color: var(--text-1);
 }
 .stat-label {

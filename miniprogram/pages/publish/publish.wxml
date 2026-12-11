@@ -1,17 +1,17 @@
 <view class="page">
-  <!-- 图片（§4.2：≤3 张，216rpx 方图） -->
+  <!-- 图片（§4.2：≤3 张，216rpx 方图 radius16，「+」虚线框，下方封面提示） -->
   <view class="card sec">
-    <view class="sec-label">图片 <text class="hint">（第 1 张为封面，最多 3 张）</text></view>
+    <view class="sec-label">图片</view>
     <view class="img-grid">
       <view class="img-box" wx:for="{{images}}" wx:key="*this">
         <image class="img" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewImage" />
         <view class="img-del" data-index="{{index}}" catchtap="onRemoveImage">×</view>
       </view>
       <view wx:if="{{images.length < maxImages}}" class="img-add" bindtap="onAddImage">
-        <text class="plus">📷</text>
-        <text class="add-txt">添加</text>
+        <text class="plus">+</text>
       </view>
     </view>
+    <view class="img-hint">第一张为封面 · 最多 3 张</view>
   </view>
 
   <!-- 标题 / 描述 -->
@@ -20,7 +20,7 @@
       class="ipt"
       value="{{title}}"
       maxlength="30"
-      placeholder="标题：品牌型号等，最多 30 字"
+      placeholder="标题：品牌型号 / 一句话说明"
       placeholder-class="ph"
       bindinput="onTitle"
     />
@@ -29,7 +29,7 @@
       class="ta"
       value="{{desc}}"
       maxlength="500"
-      placeholder="描述宝贝的细节：购买渠道、使用时长、转手原因等"
+      placeholder="描述用途、购入时间、瑕疵…"
       placeholder-class="ph"
       bindinput="onDesc"
     />
@@ -70,8 +70,8 @@
     </view>
   </view>
 
+  <view class="tip">线下当面交易，平台不代收货款</view>
   <button class="btn primary hp submit {{submitting ? 'btn-disabled' : ''}}" disabled="{{submitting}}" bindtap="onSubmit">
     {{uploading ? '上传图片中…' : submitting ? '发布中…' : '发布'}}
   </button>
-  <view class="tip">发布后所有小区邻居可见；线下自行当面交易，谨防诈骗</view>
 </view>

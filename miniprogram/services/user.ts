@@ -11,8 +11,12 @@ export function verifyInvite(code: string): Promise<{ ok: boolean; msg?: string 
   return callCloud('verifyInvite', { code })
 }
 
-/** 保存昵称头像（头像 fileID 由 uploadAvatar 先行上传云存储获得） */
-export function updateProfile(profile: { nickname?: string; avatarFileID?: string }): Promise<{ ok: boolean; msg?: string }> {
+/** 保存昵称头像楼栋（头像 fileID 由 uploadAvatar 先行上传云存储获得） */
+export function updateProfile(profile: {
+  nickname?: string
+  avatarFileID?: string
+  building?: string
+}): Promise<{ ok: boolean; msg?: string }> {
   return callCloud('updateProfile', profile)
 }
 

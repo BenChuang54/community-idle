@@ -1,7 +1,7 @@
 <view class="page">
   <!-- 未准入：引导卡 -->
   <view wx:if="{{!session || !session.admitted}}" class="card head empty-head" bindtap="onHeadTap">
-    <image class="avatar-128" src="/assets/icons/logo.png" mode="aspectFill" />
+    <view class="avatar-128 ph">🧑</view>
     <view class="head-mid">
       <view class="head-name">尚未加入小区</view>
       <view class="head-sub">输入邀请码加入后即可发布闲置、私信邻居</view>
@@ -10,14 +10,15 @@
   </view>
 
   <block wx:else>
-    <!-- 头部（§4.6：128rpx 头像 + 昵称 + 编辑入口） -->
+    <!-- 头部（§4.6：128 头像 + 昵称 + 楼栋 chip + 右侧「编辑资料 ›」$link） -->
     <view class="card head" bindtap="onHeadTap">
-      <image class="avatar-128" src="{{session.avatarUrl || '/assets/icons/logo.png'}}" mode="aspectFill" />
+      <image wx:if="{{session.avatarUrl}}" class="avatar-128" src="{{session.avatarUrl}}" mode="aspectFill" />
+      <view wx:else class="avatar-128 ph">🧑</view>
       <view class="head-mid">
         <view class="head-name">{{session.nickname || '小区邻居'}}</view>
-        <view class="head-sub">点击编辑资料</view>
+        <view wx:if="{{session.building}}" class="b-chip">{{session.building}}</view>
       </view>
-      <text class="arrow">›</text>
+      <text class="edit-link">编辑资料 ›</text>
     </view>
 
     <!-- 统计条 3 列 -->
@@ -67,6 +68,7 @@
       <view wx:if="{{session.role === 'admin'}}" class="cell tappable" bindtap="onAdmin">
         <text class="cell-icon">🛡️</text>
         <text class="cell-label">管理后台</text>
+        <text class="admin-tag">管理员</text>
         <text class="arrow">›</text>
       </view>
     </view>

@@ -65,3 +65,14 @@
   font-size: 20rpx;
   color: var(--text-3);
 }
+/* 已卖出/已下架：价格区变灰（§3.1） */
+.price-row.gray-price .price,
+.price-row.gray-price .price .yen,
+.price-row.gray-price .price .int,
+.price-row.gray-price .price .dec {
+  color: var(--text-3);
+}
+.price-row.gray-price .tag-free {
+  color: var(--text-3);
+  background: var(--bg-inset);
+}

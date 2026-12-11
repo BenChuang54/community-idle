@@ -15,6 +15,10 @@ exports.main = async (event) => {
   if (typeof event.avatarFileID === 'string' && event.avatarFileID.startsWith('cloud://')) {
     data.avatarUrl = event.avatarFileID
   }
+  // 楼栋：选填 ≤16 字，空串=清除
+  if (typeof event.building === 'string') {
+    data.building = event.building.trim().slice(0, 16)
+  }
 
   // 允许空资料（「先跳过」路径）：仅更新 updatedAt，标志用户看过本页；
   // 必填校验在客户端 onSaveTap（至少昵称或头像，或点跳过），服务端不重复拒绝

@@ -22,7 +22,7 @@
 
   <!-- 举报处理 -->
   <block wx:elif="{{segIndex === 0}}">
-    <view wx:if="{{reports.length > 0}}" class="notice pending-bg">待处理 {{reports.length}} 条，处理记录见云开发控制台</view>
+    <view wx:if="{{reports.length > 0}}" class="notice pending-bg">⚠️ 有 {{reports.length}} 条举报待处理</view>
     <empty wx:if="{{reports.length === 0}}" icon="✅" text="暂无待处理举报" />
     <view wx:else class="cards">
       <view wx:for="{{reports}}" wx:key="_id" class="card">
@@ -30,13 +30,13 @@
           <image class="r-thumb" src="{{item.itemSnapshot.image}}" mode="aspectFill" />
           <view class="r-mid">
             <view class="r-title">{{item.itemSnapshot.title}}</view>
-            <view class="r-reason">原因：{{item.reason}}</view>
+            <view class="r-reason">举报原因：{{item.reason}}</view>
             <view class="r-meta">{{item.reporterNickname || '邻居'}} 举报 · {{item.timeText}}</view>
           </view>
           <view class="r-status">{{item.itemSnapshot.hidden ? '已隐藏' : item.itemSnapshot.status === 'sold' ? '已卖出' : '在售'}}</view>
         </view>
         <view class="r-actions">
-          <button class="btn-mini m-danger-outline" data-itemid="{{item.itemId}}" catchtap="onOff">下架物品</button>
+          <button class="btn-mini m-danger-outline" data-itemid="{{item.itemId}}" catchtap="onOff">下架</button>
           <button class="btn-mini m-plain" data-reportid="{{item._id}}" catchtap="onDismiss">驳回</button>
         </view>
       </view>
@@ -69,7 +69,8 @@
     <view wx:else class="cards">
       <view wx:for="{{banned}}" wx:key="_id" class="card">
         <view class="r-head">
-          <image class="avatar-72" src="{{item.avatarUrl || '/assets/icons/logo.png'}}" mode="aspectFill" />
+          <image wx:if="{{item.avatarUrl}}" class="avatar-72" src="{{item.avatarUrl}}" mode="aspectFill" />
+          <view wx:else class="avatar-72 ph">🧑</view>
           <view class="r-mid">
             <view class="r-title">{{item.nickname || '用户 ' + item.openid}}</view>
             <view class="r-meta">封禁于 {{item.timeText}}</view>

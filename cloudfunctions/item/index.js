@@ -22,6 +22,21 @@ function decorate(item) {
   return item
 }
 
+// 批量补齐卖家昵称/头像/楼栋（item 卡 B7 与详情卖家卡 B3 展示用；无档案回退空串，一次 in 查询防 N+1）
+async function attachSellers(items) {
+  const openids = Array.from(new Set(items.map((it) => it.openid).filter(Boolean)))
+  if (openids.length === 0) return
+  const res = await db.collection('users').where({ openid: _.in(openids) }).limit(100).get()
+  const byOpenid = {}
+  for (const u of res.data) byOpenid[u.openid] = u
+  for (const it of items) {
+    const u = byOpenid[it.openid]
+    it.nickname = (u && u.nickname) || ''
+    it.avatarUrl = (u && u.avatarUrl) || ''
+    it.building = (u && u.building) || ''
+  }
+}
+
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext()
   if (!OPENID) return fail('获取 openid 失败')
@@ -102,6 +117,7 @@ exports.main = async (event) => {
         favIds = (u.data[0] && u.data[0].favorites) || []
       } catch (e) {}
       const items = res.data.map((it) => Object.assign(decorate(it), { favorited: favIds.includes(it._id) }))
+      await attachSellers(items)
       return ok({ items, hasMore: res.data.length >= PAGE_SIZE })
     }
 
@@ -127,6 +143,7 @@ exports.main = async (event) => {
           .count()
         sellerOnSale = c.total
       } catch (e) {}
+      await attachSellers([item])
       return ok({ item: Object.assign(decorate(item), { favorited }), sellerOnSale })
     }
 
@@ -140,7 +157,9 @@ exports.main = async (event) => {
         .skip((page - 1) * PAGE_SIZE)
         .limit(PAGE_SIZE)
         .get()
-      return ok({ items: res.data.map(decorate), hasMore: res.data.length >= PAGE_SIZE })
+      const items = res.data.map(decorate)
+      await attachSellers(items)
+      return ok({ items, hasMore: res.data.length >= PAGE_SIZE })
     }
 
     // ---------- 标记卖出 / 重新上架 ----------
@@ -185,6 +204,7 @@ exports.main = async (event) => {
       const byId = {}
       for (const it of res.data) byId[it._id] = it
       const items = wanted.map((id) => byId[id]).filter(Boolean)
+      await attachSellers(items)
       return ok({ items })
     }
 

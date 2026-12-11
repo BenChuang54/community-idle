@@ -25,7 +25,8 @@
     <view class="sheet">
       <view class="sheet-title">编辑资料</view>
       <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
-        <image class="avatar-128" src="{{avatarUrl || '/assets/icons/logo.png'}}" mode="aspectFill" />
+        <image wx:if="{{avatarUrl}}" class="avatar-128" src="{{avatarUrl}}" mode="aspectFill" />
+        <view wx:else class="avatar-128 ph">🧑</view>
         <view class="avatar-tip">点击更换头像</view>
       </button>
       <view class="ipt-row">
@@ -37,6 +38,16 @@
           maxlength="20"
           placeholder="请输入昵称"
           bindinput="onNickname"
+        />
+      </view>
+      <view class="ipt-row">
+        <text class="ipt-k">楼栋</text>
+        <input
+          class="ipt"
+          value="{{building}}"
+          maxlength="16"
+          placeholder="如：3栋（选填，展示在物品旁）"
+          bindinput="onBuilding"
         />
       </view>
       <button class="btn primary hp {{saving ? 'btn-disabled' : ''}}" disabled="{{saving}}" bindtap="onSave">保存</button>

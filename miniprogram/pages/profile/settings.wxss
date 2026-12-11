@@ -42,6 +42,15 @@
   border-radius: 50%;
   background: var(--bg-inset);
 }
+/* 无头像灰占位（§3.8） */
+.avatar-128.ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56rpx;
+  color: var(--text-3);
+  background: #ededed;
+}
 .avatar-tip {
   font-size: 22rpx;
   color: var(--text-3);

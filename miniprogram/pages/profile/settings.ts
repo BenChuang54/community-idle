@@ -6,13 +6,19 @@ Page({
   data: {
     nickname: '',
     avatarUrl: '',
+    building: '',
     editing: false,
     saving: false,
   },
 
   onLoad() {
     const session = getApp<{ globalData: { session: ISession | null } }>().globalData.session
-    if (session) this.setData({ nickname: session.nickname || '', avatarUrl: session.avatarUrl || '' })
+    if (session)
+      this.setData({
+        nickname: session.nickname || '',
+        avatarUrl: session.avatarUrl || '',
+        building: session.building || '',
+      })
   },
 
   onEditOpen() {
@@ -32,6 +38,10 @@ Page({
     this.setData({ nickname: e.detail.value })
   },
 
+  onBuilding(e: WechatMiniprogram.Input) {
+    this.setData({ building: e.detail.value })
+  },
+
   async onSave() {
     const nickname = this.data.nickname.trim()
     if (!nickname) {
@@ -47,19 +57,26 @@ Page({
         const session = getApp<{ globalData: { session: ISession | null } }>().globalData.session
         avatarUrl = await uploadAvatar(avatarUrl, session ? session.openid : 'u')
       }
-      const res = await updateProfile({ nickname, avatarFileID: avatarUrl || undefined })
+      const res = await updateProfile({
+        nickname,
+        avatarFileID: avatarUrl || undefined,
+        // 楼栋恒传字符串：空串=云端清除（服务端契约，undefined 会被跳过导致清不掉）
+        building: this.data.building.trim(),
+      })
       if (!res.ok) {
         wx.showToast({ title: res.msg || '保存失败', icon: 'none' })
         this.setData({ saving: false })
         return
       }
       // 同步全局会话缓存
+      const building = this.data.building.trim()
       const app = getApp<{ globalData: { session: ISession | null } }>()
       if (app.globalData.session) {
         app.globalData.session.nickname = nickname
         app.globalData.session.avatarUrl = avatarUrl
+        app.globalData.session.building = building
       }
-      this.setData({ saving: false, editing: false, avatarUrl, nickname })
+      this.setData({ saving: false, editing: false, avatarUrl, nickname, building })
       wx.showToast({ title: '已保存', icon: 'success' })
     } catch (err) {
       this.setData({ saving: false })

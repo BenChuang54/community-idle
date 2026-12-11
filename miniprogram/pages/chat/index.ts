@@ -13,6 +13,8 @@ import {
 import { fmtChatTime } from '../../utils/time'
 
 const QUICK_REPLIES = ['还在吗？我想看看这个', '可以便宜一点吗？', '什么时候方便面交？', '好的，我考虑一下']
+// §4.4 面交地点预设（选 > 输，官方指南减少输入原则）；末项「自定义」切自由输入
+const MEET_PLACES = ['小区南门岗亭', '小区北门', '快递柜', '中心花园', '物业前台', '自定义']
 const POLL_MS = 3000
 const TIME_GAP_MS = 5 * 60e3
 
@@ -28,6 +30,12 @@ Page({
     meetPlace: '',
     meetTime: '',
     meetNote: '',
+    meetDate: '',
+    meetTimeHM: '',
+    meetPlaceCustom: false,
+    MEET_PLACES,
+    peerAvatar: '',
+    myAvatar: '',
     scrollInto: '',
     peerBanned: false,
     QUICK_REPLIES,
@@ -63,7 +71,11 @@ Page({
       const res = await fetchMsgs(this.data.chatId, first ? 0 : this.lastAt)
       if (!res.ok) return
       const arrived = res.data.messages
-      const list = first ? arrived : this.data.msgs.concat(arrived)
+      // 并发去重：3s 轮询与发送后的 refresh 可能同时拿着同一 lastAt 拉到同一批新消息，
+      // 直接 concat 会重复渲染同一条气泡
+      const seen = new Set(this.data.msgs.map((m) => m._id))
+      const fresh = first ? arrived : arrived.filter((m) => !seen.has(m._id))
+      const list = first ? arrived : this.data.msgs.concat(fresh)
       // 时间分隔：与上一条间隔 >5min 才显示
       let prev = 0
       const msgs = list.map((m) => {
@@ -80,6 +92,10 @@ Page({
       const patch: WechatMiniprogram.IAnyObject = { msgs, chat }
       // 对方被封禁 → 顶部提示条 + 禁用输入（§5 状态表）
       if (typeof res.data.peerBanned === 'boolean') patch.peerBanned = res.data.peerBanned
+      // §3.8 头像：气泡两侧 56rpx，对方取 msgs 回传的 peer 档案，我方取全局 session
+      patch.peerAvatar = (res.data.peer && res.data.peer.avatarUrl) || ''
+      const session = getApp<{ globalData: { session: ISession | null } }>().globalData.session
+      patch.myAvatar = (session && session.avatarUrl) || ''
       if (first) patch.scrollInto = 'chat-bottom'
       this.setData(patch)
       if (arrived.length) void markRead(this.data.chatId)
@@ -174,8 +190,28 @@ Page({
   onMeetPlace(e: WechatMiniprogram.Input) {
     this.setData({ meetPlace: e.detail.value })
   },
-  onMeetTime(e: WechatMiniprogram.Input) {
-    this.setData({ meetTime: e.detail.value })
+  // §4.4 发起入口：地点 picker（预设 5 项 + 自定义）；选「自定义」切自由输入行
+  onMeetPlacePick(e: WechatMiniprogram.PickerChange) {
+    const label = MEET_PLACES[Number(e.detail.value)]
+    if (label === MEET_PLACES[MEET_PLACES.length - 1]) {
+      this.setData({ meetPlaceCustom: true, meetPlace: '' })
+    } else {
+      this.setData({ meetPlaceCustom: false, meetPlace: label })
+    }
+  },
+  onMeetDate(e: WechatMiniprogram.PickerChange) {
+    this.setData({ meetDate: String(e.detail.value) })
+    this.syncMeetTime()
+  },
+  onMeetTimePick(e: WechatMiniprogram.PickerChange) {
+    this.setData({ meetTimeHM: String(e.detail.value) })
+    this.syncMeetTime()
+  },
+  // 日期+时间两个原生 picker 组合成 meetTime；E2E 直接 setData({meetTime}) 的契约不变
+  syncMeetTime() {
+    const d = this.data.meetDate
+    const hm = this.data.meetTimeHM
+    this.setData({ meetTime: d && hm ? `${d} ${hm}` : d || hm })
   },
   onMeetNote(e: WechatMiniprogram.Input) {
     this.setData({ meetNote: e.detail.value })
@@ -191,7 +227,7 @@ Page({
     try {
       const res = await meetInvite(this.data.chatId, place, time, this.data.meetNote.trim())
       if (res.ok) {
-        this.setData({ panel: '', meetPlace: '', meetTime: '', meetNote: '' })
+        this.setData({ panel: '', meetPlace: '', meetTime: '', meetNote: '', meetDate: '', meetTimeHM: '', meetPlaceCustom: false })
         await this.refresh(false)
       } else {
         wx.showToast({ title: res.msg, icon: 'none' })
@@ -208,6 +244,18 @@ Page({
     try {
       const res = await meetRespond(this.data.chatId, msgId, accept)
       if (res.ok) {
+        // 本地即时回写：轮询是增量拉取（after=lastAt），旧消息的状态更新拉不到，
+        // 不 patch 卡片会一直停在待确认（按钮仍可点）
+        const status: 'confirmed' | 'declined' = accept ? 'confirmed' : 'declined'
+        const patch: WechatMiniprogram.IAnyObject = {
+          msgs: this.data.msgs.map((m) =>
+            m._id === msgId ? Object.assign({}, m, { meet: Object.assign({}, m.meet, { status }) }) : m
+          ),
+        }
+        if (this.data.chat) {
+          patch.chat = Object.assign({}, this.data.chat, { meetStatus: status })
+        }
+        this.setData(patch)
         wx.showToast({ title: accept ? '已确认面交' : '已婉拒', icon: 'none' })
         await this.refresh(false)
       } else {

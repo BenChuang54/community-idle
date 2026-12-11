@@ -16,7 +16,20 @@
   align-items: center;
   background: var(--bg-card);
   padding: 0 var(--sp-3);
-  border-bottom: 1rpx solid var(--line);
+  position: relative;
+}
+/* §3.8 分隔线：1rpx $line，左缩进与文字起点对齐（32+96+16），末行不画线 */
+.chat-cell::after {
+  content: '';
+  position: absolute;
+  left: 144rpx;
+  right: 0;
+  bottom: 0;
+  height: 1rpx;
+  background: var(--line);
+}
+.chat-cell:last-child::after {
+  display: none;
 }
 .chat-cell:active {
   background: var(--bg-inset);
@@ -25,11 +38,20 @@
   position: relative;
   flex-shrink: 0;
 }
-.avatar-72 {
-  width: 72rpx;
-  height: 72rpx;
+.avatar-96 {
+  width: 96rpx;
+  height: 96rpx;
   border-radius: 50%;
   background: var(--bg-inset);
+}
+/* 无头像灰占位（§3.8） */
+.avatar-96.ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44rpx;
+  color: var(--text-3);
+  background: #ededed;
 }
 .badge {
   position: absolute;
@@ -56,16 +78,25 @@
   justify-content: space-between;
   align-items: center;
 }
+.name-wrap {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
 .peer-name {
-  font-size: 30rpx;
+  font-size: 28rpx;
   color: var(--text-1);
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.meet-flag {
+  margin-left: 8rpx;
+  flex-shrink: 0;
+}
 .time {
-  font-size: 22rpx;
+  font-size: 20rpx;
   color: var(--text-3);
   flex-shrink: 0;
   margin-left: var(--sp-2);
@@ -75,17 +106,15 @@
   align-items: center;
   margin-top: 8rpx;
 }
+/* 最后一条消息 24rpx $text-2 */
 .last {
   flex: 1;
   min-width: 0;
   font-size: 24rpx;
-  color: var(--text-3);
+  color: var(--text-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.meet-flag {
-  margin-right: 4rpx;
 }
 .flags {
   flex-shrink: 0;

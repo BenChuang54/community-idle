@@ -33,37 +33,41 @@
 .img {
   width: 100%;
   height: 100%;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
+/* §4.2 右上角 40rpx 黑40% 圆形「×」删除钮 */
 .img-del {
   position: absolute;
   top: -12rpx;
   right: -12rpx;
-  width: 44rpx;
-  height: 44rpx;
+  width: 40rpx;
+  height: 40rpx;
   border-radius: 50%;
   background: var(--mask);
   color: #fff;
-  font-size: 32rpx;
+  font-size: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+/* §4.2 末尾「+」虚线框：2rpx dashed $line，radius 16，同 216rpx */
 .img-add {
   width: 216rpx;
   height: 216rpx;
-  border-radius: var(--radius-sm);
-  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  border: 2rpx dashed var(--line);
+  box-sizing: border-box;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-1);
 }
 .plus {
-  font-size: 48rpx;
+  font-size: 56rpx;
+  color: var(--text-3);
+  font-weight: 300;
 }
-.add-txt {
+.img-hint {
+  margin-top: var(--sp-2);
   font-size: 24rpx;
   color: var(--text-3);
 }
@@ -116,14 +120,14 @@
 .yen {
   font-size: 34rpx;
   font-weight: bold;
-  color: var(--price);
+  color: var(--price-c);
   margin-right: var(--sp-1);
 }
 .ipt-price {
   flex: 1;
   font-size: 34rpx;
   font-weight: bold;
-  color: var(--price);
+  color: var(--price-c);
 }
 .price-wrap.disabled .ipt-price,
 .price-wrap.disabled .yen {

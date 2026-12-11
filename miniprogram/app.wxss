@@ -22,6 +22,19 @@ page {
   --disabled-bg: rgba(0, 0, 0, 0.05);
   --disabled-text: rgba(0, 0, 0, 0.15);
 
+  /* §2.3 间距 / §2.4 圆角（md/sm 为历史命名别名，新代码统一用 s/m/l/full） */
+  --sp-1: 8rpx;
+  --sp-2: 16rpx;
+  --sp-3: 24rpx;
+  --sp-4: 32rpx;
+  --sp-5: 40rpx;
+  --radius-s: 8rpx;
+  --radius-m: 16rpx;
+  --radius-l: 24rpx;
+  --radius-full: 999rpx;
+  --radius-md: 16rpx;
+  --radius-sm: 8rpx;
+
   background: var(--bg-page);
   color: var(--text-1);
   font-size: 28rpx;
@@ -99,6 +112,7 @@ page {
 .btn-mini.m-primary { background: var(--brand); color: #fff; }
 .btn-mini.m-primary.hp { background: var(--brand-press); }
 .btn-mini.m-secondary { background: var(--bg-inset); color: var(--text-1); }
+.btn-mini.m-danger { background: var(--danger); color: #fff; }
 .btn-mini.m-danger-outline { background: #fff; color: var(--danger); border: 1rpx solid var(--danger); }
 .btn-mini.m-danger-outline.hp { background: rgba(250, 81, 81, 0.06); }
 .btn-mini.m-plain { background: #fff; color: var(--text-1); border: 1rpx solid var(--line); }

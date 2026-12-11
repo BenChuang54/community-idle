@@ -38,9 +38,23 @@
   bottom: var(--sp-3);
   background: var(--mask);
   color: #fff;
-  font-size: 24rpx;
+  font-size: 20rpx;
   border-radius: var(--radius-full);
   padding: 4rpx 20rpx;
+}
+/* §4.3 右上「⋯」悬浮钮：72rpx 圆，$mask 底白字 */
+.more-fab {
+  position: absolute;
+  top: var(--sp-3);
+  right: var(--sp-3);
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: var(--mask);
+  color: #fff;
+  font-size: 40rpx;
+  line-height: 68rpx;
+  text-align: center;
 }
 .body {
   padding: var(--sp-3);
@@ -68,6 +82,34 @@
   color: var(--text-3);
   margin-top: var(--sp-1);
 }
+/* §4.3 价格行右侧发布时间 24rpx $text-3 */
+.time-right {
+  margin-left: auto;
+  font-size: 24rpx;
+  color: var(--text-3);
+}
+/* §4.3 标签行：新旧标签 + 分类标签（灰：底 $bg-inset 字 $text-2） */
+.tag-row {
+  display: flex;
+  align-items: center;
+  margin-top: var(--sp-2);
+}
+.tag-cat {
+  display: inline-flex;
+  align-items: center;
+  margin-left: var(--sp-1);
+  padding: 4rpx 16rpx;
+  border-radius: var(--radius-full);
+  font-size: 20rpx;
+  background: var(--bg-inset);
+  color: var(--text-2);
+}
+/* §4.3 提示行 */
+.hint-line {
+  margin-top: var(--sp-3);
+  font-size: 24rpx;
+  color: var(--text-3);
+}
 .sec-label {
   font-size: 28rpx;
   font-weight: 500;
@@ -84,11 +126,20 @@
   display: flex;
   align-items: center;
 }
-.avatar-72 {
-  width: 72rpx;
-  height: 72rpx;
+.avatar-96 {
+  width: 96rpx;
+  height: 96rpx;
   border-radius: 50%;
   background: var(--bg-inset);
+}
+/* 无头像灰占位：#EDEDED + 🧑（§3.8 头像三档配套） */
+.avatar-96.ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44rpx;
+  color: var(--text-3);
+  background: #ededed;
 }
 .seller-info {
   margin-left: var(--sp-2);
@@ -116,7 +167,7 @@
   color: var(--text-2);
 }
 .fav.on .fav-icon {
-  color: var(--price);
+  color: var(--price-c);
 }
 .fav-icon {
   font-size: 40rpx;
@@ -132,11 +183,6 @@
   line-height: 72rpx;
   margin: 0 var(--sp-3);
   font-size: 28rpx;
-}
-.more {
-  font-size: 44rpx;
-  color: var(--text-2);
-  padding: 0 var(--sp-3);
 }
 
 /* ---------- §5 状态表：被屏蔽横幅 + 按钮禁用态 ---------- */

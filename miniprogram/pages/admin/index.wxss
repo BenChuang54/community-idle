@@ -19,20 +19,21 @@
   gap: 8rpx;
   font-size: 28rpx;
   color: var(--text-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
 .seg-item.on {
   background: var(--bg-card);
   color: var(--text-1);
   font-weight: 500;
 }
+/* §4.7 待处理角标：$pending 黄底 + 深黄字 */
 .seg-badge {
   min-width: 32rpx;
   height: 32rpx;
   padding: 0 8rpx;
   border-radius: var(--radius-full);
-  background: var(--danger);
-  color: #fff;
+  background: var(--pending);
+  color: #8a6d00;
   font-size: 20rpx;
   display: flex;
   align-items: center;
@@ -71,8 +72,8 @@
   align-items: center;
 }
 .r-thumb {
-  width: 120rpx;
-  height: 120rpx;
+  width: 88rpx;
+  height: 88rpx;
   border-radius: var(--radius-sm);
   background: var(--bg-inset);
   flex-shrink: 0;
@@ -83,6 +84,15 @@
   border-radius: 50%;
   background: var(--bg-inset);
   flex-shrink: 0;
+}
+/* 无头像灰占位（§3.8） */
+.avatar-72.ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  color: var(--text-3);
+  background: #ededed;
 }
 .r-mid {
   flex: 1;
@@ -97,13 +107,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* §4.7 举报原因 24rpx $text-2 */
 .r-reason {
   font-size: 24rpx;
-  color: var(--danger);
+  color: var(--text-2);
   margin-top: 6rpx;
 }
+/* 时间 20rpx $text-3 */
 .r-meta {
-  font-size: 22rpx;
+  font-size: 20rpx;
   color: var(--text-3);
   margin-top: 6rpx;
 }
@@ -123,7 +135,7 @@
 }
 .foot-note {
   text-align: center;
-  font-size: 22rpx;
+  font-size: 20rpx;
   color: var(--text-3);
   margin-top: var(--sp-4);
 }

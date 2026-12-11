@@ -9,6 +9,7 @@ interface ISession {
   hasProfile: boolean
   nickname: string
   avatarUrl: string
+  building: string
   role: 'user' | 'admin'
 }
 
@@ -31,6 +32,7 @@ interface IItem {
   openid: string // 卖家
   nickname: string
   avatarUrl: string
+  building: string // 卖家楼栋（item 云函数批量补齐，无档案为空串）
   title: string
   desc: string
   images: string[] // 云存储 fileID，images[0] 为封面

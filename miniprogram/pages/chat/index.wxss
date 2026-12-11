@@ -36,11 +36,11 @@
 .summary-price {
   font-size: 26rpx;
   font-weight: bold;
-  color: var(--price);
+  color: var(--price-c);
   margin-top: 4rpx;
 }
 .summary-price.free {
-  color: var(--free);
+  color: var(--free-c);
 }
 .summary-meet {
   font-size: 22rpx;
@@ -60,7 +60,7 @@
 }
 .time-divider {
   text-align: center;
-  font-size: 22rpx;
+  font-size: 20rpx;
   color: var(--text-3);
   padding: var(--sp-2) 0;
 }
@@ -71,9 +71,25 @@
 .msg-row.mine {
   justify-content: flex-end;
 }
+/* §3.8 头像三档之 56rpx（聊天行内）；无头像灰底占位 */
+.msg-avatar {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin: 0 12rpx;
+  background: #ededed;
+}
+.msg-avatar.ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: var(--text-3);
+}
 .bubble {
   max-width: 70%;
-  font-size: 30rpx;
+  font-size: 28rpx;
   line-height: 1.5;
   padding: var(--sp-2) var(--sp-3);
   border-radius: var(--radius-md);
@@ -93,18 +109,18 @@
 .anchor {
   height: 8rpx;
 }
-/* 面交卡片 */
+/* 面交卡片（§4.4：440rpx + 描边 rgba(7,192,96,0.4)） */
 .meet-card {
   width: 440rpx;
   background: var(--bg-card);
   border-radius: var(--radius-md);
   padding: var(--sp-3);
-  border: 1rpx solid var(--brand-light);
+  border: 1rpx solid rgba(7, 192, 96, 0.4);
 }
 .meet-head {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: var(--brand);
+  font-size: 20rpx;
+  font-weight: 500;
+  color: var(--text-3);
   margin-bottom: var(--sp-2);
 }
 .meet-line {
@@ -118,7 +134,7 @@
 }
 .meet-v {
   flex: 1;
-  font-size: 26rpx;
+  font-size: 28rpx;
   color: var(--text-1);
   word-break: break-all;
 }
@@ -127,11 +143,15 @@
   font-size: 24rpx;
   color: var(--text-3);
 }
+/* 已确认 = brand-light 底绿字条，复述时间·地点 */
 .meet-status.confirmed {
+  background: var(--brand-light);
   color: var(--brand);
+  border-radius: var(--radius-sm);
+  padding: 12rpx 16rpx;
 }
 .meet-status.declined {
-  color: var(--danger);
+  color: var(--text-3);
 }
 .meet-actions {
   display: flex;
@@ -206,6 +226,19 @@
   border-radius: var(--radius-sm);
   padding: 0 var(--sp-2);
   font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  color: var(--text-1);
+}
+.ipt-meet.ph {
+  color: var(--text-3);
+}
+.meet-picker {
+  flex: 1;
+  min-width: 0;
+}
+.meet-picker + .meet-picker {
+  margin-left: var(--sp-1);
 }
 .meet-send {
   margin-top: var(--sp-1);

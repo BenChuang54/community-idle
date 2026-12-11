@@ -9,7 +9,7 @@ const db = cloud.database()
 exports.main = async () => {
   const { OPENID } = cloud.getWXContext()
   if (!OPENID) {
-    return { openid: '', admitted: false, hasProfile: false, nickname: '', avatarUrl: '', role: 'user', msg: '获取 openid 失败' }
+    return { openid: '', admitted: false, hasProfile: false, nickname: '', avatarUrl: '', building: '', role: 'user', msg: '获取 openid 失败' }
   }
 
   const users = db.collection('users')
@@ -24,6 +24,7 @@ exports.main = async () => {
         openid: OPENID,
         nickname: '',
         avatarUrl: '',
+        building: '',
         admitted: false,
         admittedAt: null,
         role: 'user',
@@ -32,7 +33,7 @@ exports.main = async () => {
         updatedAt: now,
       },
     })
-    user = { _id: addRes._id, openid: OPENID, nickname: '', avatarUrl: '', admitted: false, role: 'user' }
+    user = { _id: addRes._id, openid: OPENID, nickname: '', avatarUrl: '', building: '', admitted: false, role: 'user' }
   } else {
     user = found.data[0]
   }
@@ -45,6 +46,7 @@ exports.main = async () => {
       hasProfile: false,
       nickname: user.nickname || '',
       avatarUrl: user.avatarUrl || '',
+      building: user.building || '',
       role: user.role || 'user',
       banned: true,
       msg: '账号已被封禁，如有疑问请联系管理员',
@@ -58,6 +60,7 @@ exports.main = async () => {
     hasProfile: !!(user.nickname && user.avatarUrl),
     nickname: user.nickname || '',
     avatarUrl: user.avatarUrl || '',
+    building: user.building || '',
     role: user.role || 'user',
   }
 }

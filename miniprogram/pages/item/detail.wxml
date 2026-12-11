@@ -15,34 +15,41 @@
         </swiper-item>
       </swiper>
       <view class="gallery-indicator">{{current + 1}}/{{item.images.length}}</view>
+      <!-- §4.3 右上「⋯」圆形悬浮钮（72rpx $mask 底白字）→ 举报弹层 -->
+      <view wx:if="{{btnState === 'chat'}}" class="more-fab" bindtap="onReportOpen">⋯</view>
     </view>
 
     <view class="body">
-      <!-- 价格 + 标题 -->
+      <!-- 价格 + 标题（§4.3：价格行右侧发布时间，标签行=新旧+分类灰chip） -->
       <view class="card head-card">
         <view class="price-row">
           <view class="price big">
             <text class="yen">¥</text><text class="int">{{priceInt}}</text><text wx:if="{{priceDec}}" class="dec">.{{priceDec}}</text>
           </view>
           <view wx:if="{{item.free}}" class="tag-free">免费送</view>
-          <view class="tag-cond {{item.condition === '全新' ? 'good' : ''}}">{{item.condition}}</view>
+          <view class="time-right">{{timeText}}</view>
         </view>
         <view class="title">{{item.title}}</view>
-        <view class="meta">{{timeText}} · {{item.category}} · {{item.desc.length}} 字描述</view>
+        <view class="tag-row">
+          <view class="tag-cond {{item.condition === '全新' ? 'good' : ''}}">{{item.condition}}</view>
+          <view class="tag-cat">{{item.category}}</view>
+        </view>
       </view>
 
       <!-- 描述 -->
       <view class="card">
         <view class="sec-label">宝贝描述</view>
         <view class="desc">{{item.desc || '（卖家没有写描述）'}}</view>
+        <view class="hint-line">📍 面交优先 · 请当面验货</view>
       </view>
 
-      <!-- 卖家卡片（§4.3：头像/昵称/在售N件） -->
+      <!-- 卖家卡片（§4.3：头像96 + 「楼栋 · 在售 N 件」） -->
       <view class="card seller">
-        <image class="avatar-72" src="{{item.avatarUrl || '/assets/icons/logo.png'}}" mode="aspectFill" />
+        <image wx:if="{{item.avatarUrl}}" class="avatar-96" src="{{item.avatarUrl}}" mode="aspectFill" />
+        <view wx:else class="avatar-96 ph">🧑</view>
         <view class="seller-info">
           <view class="seller-name">{{item.nickname || '小区邻居'}}</view>
-          <view class="seller-sub">在售 {{sellerOnSale}} 件</view>
+          <view class="seller-sub">{{item.building ? item.building + ' · ' : ''}}在售 {{sellerOnSale}} 件</view>
         </view>
       </view>
 
@@ -69,7 +76,6 @@
       >
         {{btnState === 'mine' ? '我的发布' : btnState === 'off' ? '已下架' : btnState === 'sold' ? '已卖出' : '💬 聊一聊'}}
       </button>
-      <view class="more" bindtap="onReportOpen" wx:if="{{btnState === 'chat'}}">⋯</view>
     </view>
   </block>
 

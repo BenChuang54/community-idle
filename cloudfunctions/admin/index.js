@@ -185,7 +185,34 @@ exports.main = async (event) => {
       await db.collection('users').add({
         data: { openid: PEER, nickname: 'E2E测试卖家', avatarUrl: '', status: 'active', createdAt: now },
       })
-      return ok({ chatId: chat._id, itemAId: itemA._id, itemBId: itemB._id })
+
+      // 面交响应态走查（§5 状态表）：两个会话各种一条 PEER 发出的 pending 邀约，
+      // E2E 分别走真实 meetRespond 确认（→confirmed 绿条）与婉拒（→declined 灰条）
+      const meetSeed = async (place, time) => {
+        const c = await db.collection('chats').add({
+          data: {
+            itemId: itemA._id, itemTitle: '[E2E] 测试物品·聊天', itemPrice: 12.5, itemFree: false, itemImage: '',
+            participants: [OPENID, PEER],
+            buyer: { openid: OPENID, nickname: 'E2E买家', avatarUrl: '' },
+            seller: { openid: PEER, nickname: 'E2E测试卖家', avatarUrl: '' },
+            unread: { [OPENID]: 1, [PEER]: 0 },
+            lastMsg: { type: 'meet', text: '约定面交：' + place + ' ' + time, at: now },
+            meetStatus: 'pending',
+            createdAt: now, updatedAt: now,
+          },
+        })
+        await db.collection('messages').add({
+          data: {
+            chatId: c._id, from: PEER, type: 'meet', text: '', imageFileID: '',
+            meet: { place, time, note: 'E2E 面交邀请', status: 'pending' },
+            createdAt: now,
+          },
+        })
+        return c._id
+      }
+      const chatMeetId = await meetSeed('小区南门岗亭', '周日 10:00')
+      const chatDeclineId = await meetSeed('小区北门', '周一 09:30')
+      return ok({ chatId: chat._id, itemAId: itemA._id, itemBId: itemB._id, chatMeetId, chatDeclineId })
     }
 
     // ---------- 测试辅助：清理 E2E fixture ----------

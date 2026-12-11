@@ -22,7 +22,7 @@ Page({
     try {
       const session = await ensureSession()
       if (session.admitted) {
-        wx.reLaunch({ url: '/pages/index/index' })
+        wx.reLaunch({ url: '/pages/home/index' })
         return
       }
       this.setData({ openid: session.openid })

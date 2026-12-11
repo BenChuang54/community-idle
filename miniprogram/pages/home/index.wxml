@@ -1,0 +1,48 @@
+<view class="page">
+  <!-- 搜索入口（§4.1.1） -->
+  <view class="search-entry" hover-class="press-dim" bindtap="onSearchTap">
+    <text class="search-icon">🔍</text>
+    <text class="search-ph">搜索闲置物品</text>
+  </view>
+
+  <!-- 分类筛选条（§3.5） -->
+  <scroll-view class="chips-bar" scroll-x enhanced show-scrollbar="{{false}}">
+    <view
+      wx:for="{{chips}}"
+      wx:key="*this"
+      class="chip {{item === selCat ? 'on' : ''}} {{item === '免费' && freeOn ? 'on' : ''}}"
+      data-cat="{{item}}"
+      bindtap="onCatTap"
+    >{{item}}</view>
+  </scroll-view>
+
+  <!-- 骨架屏（§3.1）：双列 ×2 -->
+  <view wx:if="{{skeleton}}" class="waterfall">
+    <view class="col">
+      <view class="sk sk-card"></view>
+      <view class="sk sk-card"></view>
+    </view>
+    <view class="col">
+      <view class="sk sk-card"></view>
+      <view class="sk sk-card"></view>
+    </view>
+  </view>
+
+  <!-- 网络错误态 -->
+  <empty wx:elif="{{error}}" icon="📡" text="加载失败，请检查网络" btnText="重试" bind:btn="reload" />
+
+  <!-- 空态（§3.6 首页文案） -->
+  <empty wx:elif="{{colA.length === 0 && colB.length === 0}}" icon="📦" text="还没有闲置物品" btnText="发布第一件" bind:btn="onEmptyBtn" />
+
+  <!-- 瀑布流：双列奇偶轮转（L0 近似，见 ts 注释） -->
+  <view wx:else class="waterfall">
+    <view class="col">
+      <item-card wx:for="{{colA}}" wx:key="_id" item="{{item}}" />
+    </view>
+    <view class="col">
+      <item-card wx:for="{{colB}}" wx:key="_id" item="{{item}}" />
+    </view>
+  </view>
+
+  <view wx:if="{{footerText}}" class="footer">{{footerText}}</view>
+</view>

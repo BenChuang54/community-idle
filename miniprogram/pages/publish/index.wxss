@@ -1,0 +1,147 @@
+/* publish — 发布页（§4.2） */
+.page {
+  padding: var(--sp-3);
+  padding-bottom: 64rpx;
+}
+.sec {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.sec-label {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: var(--text-1);
+  margin-bottom: var(--sp-2);
+}
+.hint {
+  font-size: 24rpx;
+  color: var(--text-3);
+  font-weight: 400;
+}
+.img-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.img-box {
+  position: relative;
+  width: 216rpx;
+  height: 216rpx;
+}
+.img {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-sm);
+}
+.img-del {
+  position: absolute;
+  top: -12rpx;
+  right: -12rpx;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: var(--mask);
+  color: #fff;
+  font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.img-add {
+  width: 216rpx;
+  height: 216rpx;
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+}
+.plus {
+  font-size: 48rpx;
+}
+.add-txt {
+  font-size: 24rpx;
+  color: var(--text-3);
+}
+.ipt {
+  font-size: 30rpx;
+  color: var(--text-1);
+  padding: var(--sp-1) 0;
+}
+.ph {
+  color: var(--text-3);
+}
+.divider {
+  height: 1rpx;
+  background: var(--line);
+  margin: var(--sp-2) 0;
+}
+.ta {
+  width: 100%;
+  min-height: 200rpx;
+  font-size: 28rpx;
+  color: var(--text-1);
+  line-height: 1.5;
+}
+.cell {
+  min-height: 96rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cell + .cell {
+  border-top: 1rpx solid var(--line);
+}
+.cell-label {
+  font-size: 30rpx;
+  color: var(--text-1);
+}
+.cell-value {
+  font-size: 28rpx;
+  color: var(--text-1);
+}
+.ph-c {
+  color: var(--text-3);
+}
+.price-wrap {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  margin-left: var(--sp-3);
+}
+.yen {
+  font-size: 34rpx;
+  font-weight: bold;
+  color: var(--price);
+  margin-right: var(--sp-1);
+}
+.ipt-price {
+  flex: 1;
+  font-size: 34rpx;
+  font-weight: bold;
+  color: var(--price);
+}
+.price-wrap.disabled .ipt-price,
+.price-wrap.disabled .yen {
+  color: var(--text-3);
+}
+.free-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: 28rpx;
+  color: var(--text-1);
+}
+.submit {
+  margin-top: var(--sp-2);
+}
+.tip {
+  margin-top: var(--sp-3);
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--text-3);
+}

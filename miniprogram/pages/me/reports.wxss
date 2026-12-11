@@ -1,0 +1,72 @@
+/* reports — 我的举报 */
+.page {
+  padding: var(--sp-3);
+}
+.pad {
+  padding: var(--sp-1);
+}
+.sk-row {
+  height: 200rpx;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--sp-2);
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.report-card {
+  display: flex;
+  align-items: center;
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: var(--sp-2);
+}
+.thumb {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  flex-shrink: 0;
+}
+.mid {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--sp-2);
+}
+.title {
+  font-size: 28rpx;
+  color: var(--text-1);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reason {
+  font-size: 24rpx;
+  color: var(--text-2);
+  margin-top: 6rpx;
+}
+.time {
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-top: 6rpx;
+}
+.status {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  padding: 6rpx 16rpx;
+  border-radius: var(--radius-full);
+}
+.status.pending {
+  color: var(--pending-text, #8a6d00);
+  background: var(--pending-light);
+}
+.status.resolved {
+  color: var(--brand);
+  background: var(--brand-light);
+}
+.status.dismissed {
+  color: var(--text-3);
+  background: var(--bg-inset);
+}

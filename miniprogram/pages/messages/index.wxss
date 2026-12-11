@@ -1,0 +1,105 @@
+/* messages — 会话列表（§4.5） */
+.page {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pad {
+  padding: var(--sp-3);
+}
+.sk-cell {
+  height: 120rpx;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--sp-2);
+}
+.chat-cell {
+  height: 120rpx;
+  display: flex;
+  align-items: center;
+  background: var(--bg-card);
+  padding: 0 var(--sp-3);
+  border-bottom: 1rpx solid var(--line);
+}
+.chat-cell:active {
+  background: var(--bg-inset);
+}
+.avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+.avatar-72 {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: var(--bg-inset);
+}
+.badge {
+  position: absolute;
+  top: -8rpx;
+  right: -12rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 8rpx;
+  border-radius: var(--radius-full);
+  background: var(--danger);
+  color: #fff;
+  font-size: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mid {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--sp-2);
+}
+.row1 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.peer-name {
+  font-size: 30rpx;
+  color: var(--text-1);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.time {
+  font-size: 22rpx;
+  color: var(--text-3);
+  flex-shrink: 0;
+  margin-left: var(--sp-2);
+}
+.row2 {
+  display: flex;
+  align-items: center;
+  margin-top: 8rpx;
+}
+.last {
+  flex: 1;
+  min-width: 0;
+  font-size: 24rpx;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meet-flag {
+  margin-right: 4rpx;
+}
+.flags {
+  flex-shrink: 0;
+  margin-left: var(--sp-2);
+}
+.flag.chip {
+  height: auto;
+  padding: 4rpx 16rpx;
+  font-size: 20rpx;
+  color: var(--brand);
+  background: var(--brand-light);
+  border-radius: var(--radius-full);
+}
+.flag.chip.pending {
+  color: var(--pending-text, #8a6d00);
+  background: var(--pending-light);
+}

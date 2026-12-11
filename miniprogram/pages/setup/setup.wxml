@@ -1,33 +1,33 @@
 <view class="page">
-  <view class="brand">
-    <view class="brand-title">完善个人资料</view>
-    <view class="brand-sub">让邻居认识你 · 也可以先跳过，之后在「我的」里补</view>
+  <!-- 步骤指示（§4.8：第二步） -->
+  <view class="steps">
+    <view class="dot done"></view>
+    <view class="dot on"></view>
   </view>
 
-  <view class="form-card">
-    <view class="row">
-      <view class="row-label">头像</view>
-      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
-        <image class="avatar-img" src="{{avatarTempPath}}" mode="aspectFill" wx:if="{{avatarTempPath}}" />
-        <view class="avatar-plus" wx:else>＋</view>
-      </button>
-    </view>
+  <view class="title">设置你的昵称头像</view>
+  <view class="sub">让邻居认识你 · 也可以先跳过，之后在「我的」里补</view>
 
-    <view class="row">
-      <view class="row-label">昵称</view>
-      <input
-        class="nickname-input"
-        type="nickname"
-        placeholder="请输入昵称"
-        value="{{nickname}}"
-        bindinput="onNicknameInput"
-      />
-    </view>
+  <!-- 头像按钮 160rpx 圆：虚线描边 + 相机角标（官方头像填写能力） -->
+  <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+    <image class="avatar-img" src="{{avatarTempPath}}" mode="aspectFill" wx:if="{{avatarTempPath}}" />
+    <view class="avatar-plus" wx:else>＋</view>
+    <view class="cam">📷</view>
+  </button>
 
-    <button class="save-btn" loading="{{saving}}" bindtap="onSaveTap">
-      {{uploading ? '头像上传中…' : '保存进入'}}
-    </button>
-    <button class="skip-btn" bindtap="onSkipTap" disabled="{{saving}}">先跳过</button>
-    <view class="error" wx:if="{{error}}">{{error}}</view>
-  </view>
+  <input
+    class="nick-ipt"
+    type="nickname"
+    placeholder="输入昵称"
+    placeholder-class="ph"
+    value="{{nickname}}"
+    bindinput="onNicknameInput"
+  />
+
+  <button class="btn primary hp go" disabled="{{saving || uploading}}" bindtap="onSaveTap">
+    {{uploading ? '头像上传中…' : '完成'}}
+  </button>
+  <button class="skip" bindtap="onSkipTap" disabled="{{saving}}">先跳过</button>
+
+  <view class="error" wx:if="{{error}}">{{error}}</view>
 </view>

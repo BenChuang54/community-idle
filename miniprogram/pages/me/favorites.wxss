@@ -1,0 +1,17 @@
+/* favorites — 我的收藏 */
+.page {
+  padding: var(--sp-3);
+}
+.pad {
+  padding: var(--sp-1);
+}
+.sk-row {
+  height: 200rpx;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--sp-2);
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}

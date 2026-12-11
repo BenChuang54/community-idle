@@ -1,32 +1,248 @@
-/* app.wxss — 全局样式（M1 骨架） */
+/* ============ TONG-54 M2 设计规范 · 全局 Tokens 与通用样式 ============ */
+/* 依据 design/UI设计规范-M2-v1.0.md §2 Design Tokens；页面私有样式只写差异 */
+
 page {
-  background: #f6f6f6;
+  --brand: #07C160;
+  --brand-press: #06AE56;
+  --brand-light: rgba(7, 192, 96, 0.12);
+  --link: #576B95;
+  --price-c: #FA5151;
+  --danger: #FA5151;
+  --free-c: #FA9D3B;
+  --pending: #FFC300;
+  --pending-light: rgba(255, 195, 0, 0.15);
+  --text-1: rgba(0, 0, 0, 0.9);
+  --text-2: rgba(0, 0, 0, 0.55);
+  --text-3: rgba(0, 0, 0, 0.3);
+  --line: rgba(0, 0, 0, 0.10);
+  --mask: rgba(0, 0, 0, 0.40);
+  --bg-page: #EDEDED;
+  --bg-card: #FFFFFF;
+  --bg-inset: #F7F7F7;
+  --disabled-bg: rgba(0, 0, 0, 0.05);
+  --disabled-text: rgba(0, 0, 0, 0.15);
+
+  background: var(--bg-page);
+  color: var(--text-1);
   font-size: 28rpx;
-  color: #1a1a1a;
+  line-height: 1.5;
 }
 
-/* 占位页通用容器 */
-.placeholder-page {
+/* ---- 文字 ---- */
+.t1 { color: var(--text-1); }
+.t2 { color: var(--text-2); }
+.t3 { color: var(--text-3); }
+.f-sub { font-size: 24rpx; }
+.f-tag { font-size: 20rpx; }
+
+/* ---- 卡片 ---- */
+.card {
+  background: var(--bg-card);
+  border-radius: 16rpx;
+}
+
+/* ---- 按钮体系（§2.5，对齐 WeUI 行为：hover-class 换底色模拟按下蒙层） ---- */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 1;
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+}
+.btn::after { border: none; }
+
+.btn-primary {
+  background: var(--brand);
+  color: #ffffff;
+}
+.btn-primary.hp { background: var(--brand-press); }
+.btn-primary.btn-disabled {
+  background: var(--disabled-bg);
+  color: var(--disabled-text);
+}
+
+.btn-secondary { background: var(--bg-inset); color: var(--text-1); }
+.btn-secondary.hp { background: #ececec; }
+
+.btn-danger { background: var(--danger); color: #ffffff; }
+.btn-danger.hp { background: #e64340; }
+.btn-danger.btn-disabled { background: var(--disabled-bg); color: var(--disabled-text); }
+
+.btn-plain {
+  background: transparent;
+  color: var(--text-1);
+  border: 1rpx solid var(--line);
+}
+.btn-plain.hp { background: rgba(0, 0, 0, 0.04); }
+
+/* mini 胶囊（高 56rpx padding 0 24rpx radius full） */
+.btn-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 56rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  line-height: 1;
+  margin: 0;
+  box-sizing: border-box;
+}
+.btn-mini::after { border: none; }
+.btn-mini.m-primary { background: var(--brand); color: #fff; }
+.btn-mini.m-primary.hp { background: var(--brand-press); }
+.btn-mini.m-secondary { background: var(--bg-inset); color: var(--text-1); }
+.btn-mini.m-danger-outline { background: #fff; color: var(--danger); border: 1rpx solid var(--danger); }
+.btn-mini.m-danger-outline.hp { background: rgba(250, 81, 81, 0.06); }
+.btn-mini.m-plain { background: #fff; color: var(--text-1); border: 1rpx solid var(--line); }
+
+/* ---- chip（分类筛选条 §3.5） ---- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 64rpx;
+  padding: 0 28rpx;
+  border-radius: 999rpx;
+  background: var(--bg-inset);
+  color: var(--text-2);
+  font-size: 28rpx;
+  flex-shrink: 0;
+}
+.chip.on {
+  background: var(--brand);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+/* ---- 新旧程度标签（§3.3） ---- */
+.tag-cond {
+  display: inline-flex;
+  align-items: center;
+  height: 36rpx;
+  padding: 0 12rpx;
+  border-radius: 8rpx;
+  font-size: 20rpx;
+  line-height: 1;
+}
+.tag-cond.good { background: var(--brand-light); color: var(--brand); }
+.tag-cond.worn { background: var(--bg-inset); color: var(--text-2); }
+
+/* ---- 「免费送」标签（§3.4） ---- */
+.tag-free {
+  display: inline-flex;
+  align-items: center;
+  height: 36rpx;
+  padding: 0 12rpx;
+  border-radius: 8rpx;
+  background: rgba(250, 157, 59, 0.15);
+  color: var(--free-c);
+  font-size: 20rpx;
+  font-weight: bold;
+  line-height: 1;
+}
+
+/* ---- 价格（§3.2） ---- */
+.price { color: var(--price-c); display: inline-flex; align-items: baseline; }
+.price .yen { font-size: 24rpx; font-weight: 500; margin-right: 2rpx; }
+.price .int { font-size: 34rpx; font-weight: 700; }
+.price .dec { font-size: 24rpx; font-weight: 500; }
+.price.big .yen { font-size: 28rpx; }
+.price.big .int { font-size: 44rpx; }
+.price.gray { color: var(--text-3); }
+.price.gray .yen, .price.gray .int, .price.gray .dec { color: var(--text-3); }
+
+/* ---- cell 列表（§2.3：行高 100rpx、上下 24 左右 32、分隔线左缩进 32） ---- */
+.cell {
+  display: flex;
+  align-items: center;
+  min-height: 100rpx;
+  padding: 24rpx 32rpx;
+  box-sizing: border-box;
+  position: relative;
+}
+.cell::after {
+  content: '';
+  position: absolute;
+  left: 32rpx;
+  right: 0;
+  bottom: 0;
+  height: 1rpx;
+  background: var(--line);
+  transform: scaleY(0.5);
+}
+.cell:last-child::after { display: none; }
+.cell .arrow { color: var(--text-3); font-size: 28rpx; }
+
+/* ---- 空态（§3.6） ---- */
+.empty {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   padding: 120rpx 60rpx;
-  gap: 24rpx;
+}
+.empty .ico { font-size: 64rpx; color: var(--text-3); }
+.empty .txt { margin-top: 24rpx; font-size: 28rpx; color: var(--text-3); }
+.empty .act { margin-top: 32rpx; }
+
+/* ---- 骨架屏（§3.1 首载，无动画 L0） ---- */
+.sk { background: #f0f0f0; border-radius: 8rpx; }
+
+/* ---- 未读角标（§4.5） ---- */
+.badge {
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 8rpx;
+  border-radius: 999rpx;
+  background: var(--danger);
+  color: #fff;
+  font-size: 20rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
 }
 
-.placeholder-icon {
-  font-size: 96rpx;
+/* ---- 半屏弹层 ---- */
+.sheet-mask {
+  position: fixed;
+  inset: 0;
+  background: var(--mask);
+  z-index: 100;
+}
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--bg-card);
+  border-radius: 24rpx 24rpx 0 0;
+  z-index: 101;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
-.placeholder-title {
-  font-size: 36rpx;
-  font-weight: 600;
+/* ---- 固定底栏（112rpx + 安全区；仅底栏与弹层允许阴影 §2.7） ---- */
+.foot-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(112rpx + env(safe-area-inset-bottom));
+  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+  box-sizing: content-box;
+  background: var(--bg-card);
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  z-index: 50;
 }
 
-.placeholder-desc {
-  font-size: 26rpx;
-  color: #9a9a9a;
-  text-align: center;
-  line-height: 1.6;
-}
+/* ---- 通用 hover 蒙层（非按钮可点元素的按下态） ---- */
+.press-dim { opacity: 0.7; }

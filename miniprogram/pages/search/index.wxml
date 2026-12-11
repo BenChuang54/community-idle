@@ -1,0 +1,29 @@
+<view class="page">
+  <view class="search-bar">
+    <text class="icon">🔍</text>
+    <input
+      class="ipt"
+      value="{{keyword}}"
+      placeholder="搜索闲置物品"
+      placeholder-class="ph"
+      confirm-type="search"
+      focus
+      bindinput="onInput"
+      bindconfirm="onConfirm"
+    />
+  </view>
+
+  <view wx:if="{{skeleton}}" class="waterfall">
+    <view class="col"><view class="sk sk-card"></view><view class="sk sk-card"></view></view>
+    <view class="col"><view class="sk sk-card"></view><view class="sk sk-card"></view></view>
+  </view>
+
+  <empty wx:elif="{{searched && colA.length === 0 && colB.length === 0}}" icon="🔍" text="没有找到相关物品，换个词试试" />
+
+  <view wx:elif="{{colA.length > 0 || colB.length > 0}}" class="waterfall">
+    <view class="col"><item-card wx:for="{{colA}}" wx:key="_id" item="{{item}}" /></view>
+    <view class="col"><item-card wx:for="{{colB}}" wx:key="_id" item="{{item}}" /></view>
+  </view>
+
+  <view wx:if="{{footerText}}" class="footer">{{footerText}}</view>
+</view>

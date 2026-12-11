@@ -1,0 +1,9 @@
+{
+  "name": "item",
+  "version": "1.0.0",
+  "description": "物品：发布/列表/搜索/详情/我的/标记卖出/收藏",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

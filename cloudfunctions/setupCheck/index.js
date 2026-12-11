@@ -1,10 +1,11 @@
-// cloudfunctions/setupCheck/index.js — 环境自检：探测并自动补建缺失集合（SETUP 第 2 步验证 + 建集合一键化）
+// cloudfunctions/setupCheck/index.js — 环境自检：探测并自动补建缺失集合 + 播种 config 文档
+// M2 新增：config 集合（邀请码 invite 文档 / 管理员白名单 admin 文档），缺省自动播种默认值
 const cloud = require('wx-server-sdk')
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const db = cloud.database()
 
-const REQUIRED_COLLECTIONS = ['users', 'items', 'chats', 'messages', 'reports']
+const REQUIRED_COLLECTIONS = ['users', 'items', 'chats', 'messages', 'reports', 'config']
 
 exports.main = async () => {
   const { OPENID, ENV } = cloud.getWXContext()
@@ -34,12 +35,34 @@ exports.main = async () => {
     }
   }
 
+  // 播种 config 默认文档（幂等）：invite=默认邀请码 XIAOQU-2026；admin=空白名单
+  const seeded = []
+  const seedFailed = []
+  const seed = async (id, data) => {
+    try {
+      await db.collection('config').doc(id).get()
+    } catch (e) {
+      try {
+        await db.collection('config').add({ data: Object.assign({ _id: id }, data) })
+        seeded.push(id)
+      } catch (err) {
+        seedFailed.push({ id, errMsg: err.errMsg || String(err) })
+      }
+    }
+  }
+  if (present.includes('config')) {
+    await seed('invite', { code: 'XIAOQU-2026', active: true, usedCount: 0 })
+    await seed('admin', { openids: [] })
+  }
+
   return {
-    ok: createFailed.length === 0,
+    ok: createFailed.length === 0 && seedFailed.length === 0,
     env: ENV,
     openid: OPENID,
     presentCollections: present,
     createdCollections: created,
     createFailed,
+    seeded,
+    seedFailed,
   }
 }

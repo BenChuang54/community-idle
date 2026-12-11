@@ -1,0 +1,129 @@
+/* admin — 极简管理后台（§4.7） */
+.page {
+  padding: var(--sp-3);
+  padding-bottom: 64rpx;
+}
+.seg {
+  display: flex;
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  padding: 4rpx;
+  margin-bottom: var(--sp-3);
+}
+.seg-item {
+  flex: 1;
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  font-size: 28rpx;
+  color: var(--text-2);
+  border-radius: var(--radius-sm);
+}
+.seg-item.on {
+  background: var(--bg-card);
+  color: var(--text-1);
+  font-weight: 500;
+}
+.seg-badge {
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 8rpx;
+  border-radius: var(--radius-full);
+  background: var(--danger);
+  color: #fff;
+  font-size: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.notice {
+  font-size: 24rpx;
+  border-radius: var(--radius-sm);
+  padding: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.pending-bg {
+  color: var(--pending-text, #8a6d00);
+  background: var(--pending-light);
+}
+.pad {
+  padding: var(--sp-1);
+}
+.sk-row {
+  height: 220rpx;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--sp-2);
+}
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3);
+}
+.r-head {
+  display: flex;
+  align-items: center;
+}
+.r-thumb {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  flex-shrink: 0;
+}
+.avatar-72 {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: var(--bg-inset);
+  flex-shrink: 0;
+}
+.r-mid {
+  flex: 1;
+  min-width: 0;
+  margin: 0 var(--sp-2);
+}
+.r-title {
+  font-size: 28rpx;
+  color: var(--text-1);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.r-reason {
+  font-size: 24rpx;
+  color: var(--danger);
+  margin-top: 6rpx;
+}
+.r-meta {
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-top: 6rpx;
+}
+.r-status {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  color: var(--text-3);
+  background: var(--bg-inset);
+  border-radius: var(--radius-full);
+  padding: 6rpx 16rpx;
+}
+.r-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+.foot-note {
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-top: var(--sp-4);
+}

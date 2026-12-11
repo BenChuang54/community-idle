@@ -1,0 +1,14 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="pad">
+    <view class="sk sk-row"></view>
+    <view class="sk sk-row"></view>
+  </view>
+
+  <empty wx:elif="{{error}}" icon="📡" text="加载失败，下拉重试" />
+
+  <empty wx:elif="{{items.length === 0}}" icon="♥" text="还没有收藏的物品" btnText="去逛逛" bind:btn="goHome" />
+
+  <view wx:else class="rows">
+    <item-row wx:for="{{items}}" wx:key="_id" item="{{item}}" />
+  </view>
+</view>

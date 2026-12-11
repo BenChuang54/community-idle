@@ -1,0 +1,68 @@
+/* item-row — 横向大卡（§4.6 我的发布） */
+.row {
+  display: flex;
+  align-items: center;
+  padding: var(--sp-3);
+  background: var(--bg-card);
+}
+.thumb-wrap {
+  position: relative;
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.thumb {
+  width: 100%;
+  height: 100%;
+}
+.thumb-cover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--mask);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.thumb-cover text {
+  color: #fff;
+  font-size: 24rpx;
+}
+.info {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--sp-3);
+}
+.title {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: var(--text-1);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.info .tag-cond,
+.info .tag-free {
+  display: inline-flex;
+  margin-top: var(--sp-1);
+}
+.price-row {
+  margin-top: var(--sp-1);
+  display: flex;
+  align-items: baseline;
+}
+.state {
+  margin-top: var(--sp-1);
+  font-size: 24rpx;
+  color: var(--text-3);
+}
+.act {
+  margin-left: var(--sp-2);
+  flex-shrink: 0;
+}

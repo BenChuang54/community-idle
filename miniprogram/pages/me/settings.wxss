@@ -1,0 +1,68 @@
+/* settings — 设置页 */
+.page {
+  padding: var(--sp-3);
+}
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--sp-3);
+}
+.group {
+  padding: 0 var(--sp-3);
+}
+.cell + .cell {
+  border-top: 1rpx solid var(--line);
+}
+.cell-value {
+  font-size: 26rpx;
+  color: var(--text-3);
+}
+.foot-note {
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--text-3);
+  margin-top: var(--sp-5);
+}
+/* 编辑 sheet */
+.avatar-btn {
+  background: transparent;
+  padding: 0;
+  margin: 0 auto var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: inherit;
+}
+.avatar-btn::after {
+  border: none;
+}
+.avatar-128 {
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: 50%;
+  background: var(--bg-inset);
+}
+.avatar-tip {
+  font-size: 22rpx;
+  color: var(--text-3);
+  margin-top: var(--sp-1);
+}
+.ipt-row {
+  display: flex;
+  align-items: center;
+  background: var(--bg-inset);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+.ipt-k {
+  font-size: 28rpx;
+  color: var(--text-2);
+  flex-shrink: 0;
+}
+.ipt {
+  flex: 1;
+  height: 88rpx;
+  margin-left: var(--sp-2);
+  font-size: 30rpx;
+}

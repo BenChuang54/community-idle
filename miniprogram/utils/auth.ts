@@ -27,7 +27,12 @@ function saveLocalSession(session: ISession): void {
  */
 export async function ensureSession(): Promise<ISession> {
   const local = app().globalData.session || readLocalSession()
-  if (local) return local
+  if (local) {
+    // 本地缓存命中也要回填内存缓存：detail/chat/me 等页面直接读 globalData.session，
+    // 冷启动后若只走 storage 路径，globalData 会一直是 null（mine 态判定会错）
+    app().globalData.session = local
+    return local
+  }
   const session = await login()
   saveLocalSession(session)
   return session

@@ -57,7 +57,7 @@ Page({
       }
       patchSession({ nickname, avatarUrl: avatarFileID, hasProfile: true })
       wx.showToast({ title: '已保存', icon: 'success' })
-      setTimeout(() => wx.switchTab({ url: '/pages/index/index' }), 600)
+      setTimeout(() => wx.switchTab({ url: '/pages/home/index' }), 600)
     } catch (err) {
       this.setData({ error: cloudErrorMessage(err), saving: false, uploading: false })
     }

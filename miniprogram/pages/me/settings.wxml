@@ -1,0 +1,45 @@
+<view class="page">
+  <view class="card group">
+    <view class="cell tappable" bindtap="onEditOpen">
+      <text class="cell-label">编辑资料</text>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <view class="card group">
+    <view class="cell">
+      <text class="cell-label">关于</text>
+      <text class="cell-value">小区闲置 · 邻居互助交易</text>
+    </view>
+    <view class="cell">
+      <text class="cell-label">交易提示</text>
+      <text class="cell-value">当面查验，谨防诈骗</text>
+    </view>
+  </view>
+
+  <view class="foot-note">线下自由交易 · 平台不参与资金往来</view>
+
+  <!-- 编辑资料 sheet（§4.8） -->
+  <view wx:if="{{editing}}">
+    <view class="sheet-mask" bindtap="onEditClose" catch:touchmove="onSheetNone"></view>
+    <view class="sheet">
+      <view class="sheet-title">编辑资料</view>
+      <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+        <image class="avatar-128" src="{{avatarUrl || '/assets/icons/logo.png'}}" mode="aspectFill" />
+        <view class="avatar-tip">点击更换头像</view>
+      </button>
+      <view class="ipt-row">
+        <text class="ipt-k">昵称</text>
+        <input
+          class="ipt"
+          type="nickname"
+          value="{{nickname}}"
+          maxlength="20"
+          placeholder="请输入昵称"
+          bindinput="onNickname"
+        />
+      </view>
+      <button class="btn primary hp {{saving ? 'btn-disabled' : ''}}" disabled="{{saving}}" bindtap="onSave">保存</button>
+    </view>
+  </view>
+</view>

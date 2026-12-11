@@ -1,0 +1,91 @@
+<view class="page">
+  <!-- 骨架 -->
+  <view wx:if="{{loading}}" class="skeleton">
+    <view class="sk sk-banner"></view>
+    <view class="sk sk-line w60"></view>
+    <view class="sk sk-line w40"></view>
+  </view>
+
+  <block wx:elif="{{item}}">
+    <!-- 图集轮播（§4.3：750rpx 全宽，指示器 圆点+数字） -->
+    <view class="gallery">
+      <swiper class="swiper" circular="{{item.images.length > 1}}" bindchange="onSwiper">
+        <swiper-item wx:for="{{item.images}}" wx:key="*this">
+          <image class="gallery-img" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreview" />
+        </swiper-item>
+      </swiper>
+      <view class="gallery-indicator">{{current + 1}}/{{item.images.length}}</view>
+    </view>
+
+    <view class="body">
+      <!-- 价格 + 标题 -->
+      <view class="card head-card">
+        <view class="price-row">
+          <view class="price big">
+            <text class="yen">¥</text><text class="int">{{priceInt}}</text><text wx:if="{{priceDec}}" class="dec">.{{priceDec}}</text>
+          </view>
+          <view wx:if="{{item.free}}" class="tag-free">免费送</view>
+          <view class="tag-cond {{item.condition === '全新' ? 'good' : ''}}">{{item.condition}}</view>
+        </view>
+        <view class="title">{{item.title}}</view>
+        <view class="meta">{{timeText}} · {{item.category}} · {{item.desc.length}} 字描述</view>
+      </view>
+
+      <!-- 描述 -->
+      <view class="card">
+        <view class="sec-label">宝贝描述</view>
+        <view class="desc">{{item.desc || '（卖家没有写描述）'}}</view>
+      </view>
+
+      <!-- 卖家卡片（§4.3：头像/昵称/在售N件） -->
+      <view class="card seller">
+        <image class="avatar-72" src="{{item.avatarUrl || '/assets/icons/logo.png'}}" mode="aspectFill" />
+        <view class="seller-info">
+          <view class="seller-name">{{item.nickname || '小区邻居'}}</view>
+          <view class="seller-sub">在售 {{sellerOnSale}} 件</view>
+        </view>
+      </view>
+
+      <view class="safe-pad"></view>
+    </view>
+
+    <!-- 被屏蔽横幅（§5 状态表：非本人看已下架物品） -->
+    <view class="blocked-bar" wx:if="{{blocked}}">该物品已被屏蔽或下架，仅自己可见完整信息</view>
+
+    <!-- 底部操作栏（§4.3：♡ / 💬聊一聊；§5 状态表四态） -->
+    <view class="foot-bar">
+      <view class="fav {{favorited ? 'on' : ''}}" bindtap="onFav" wx:if="{{btnState === 'chat'}}">
+        <text class="fav-icon">{{favorited ? '♥' : '♡'}}</text>
+        <text class="fav-txt">收藏</text>
+      </view>
+      <view class="fav fav-off" wx:elif="{{btnState !== 'mine'}}">
+        <text class="fav-icon">♡</text>
+        <text class="fav-txt">收藏</text>
+      </view>
+      <button
+        class="btn primary chat-btn {{btnState === 'off' || btnState === 'sold' ? 'btn-off' : ''}}"
+        disabled="{{btnState === 'off' || btnState === 'sold'}}"
+        bindtap="onChat"
+      >
+        {{btnState === 'mine' ? '我的发布' : btnState === 'off' ? '已下架' : btnState === 'sold' ? '已卖出' : '💬 聊一聊'}}
+      </button>
+      <view class="more" bindtap="onReportOpen" wx:if="{{btnState === 'chat'}}">⋯</view>
+    </view>
+  </block>
+
+  <!-- 举报 sheet（§3.7 / §4.3） -->
+  <view wx:if="{{reportSheet}}">
+    <view class="sheet-mask" bindtap="onReportClose" catch:touchmove="onSheetNone"></view>
+    <view class="sheet">
+      <view class="sheet-title">选择举报原因</view>
+      <view
+        wx:for="{{reasons}}"
+        wx:key="*this"
+        class="sheet-item"
+        data-reason="{{item}}"
+        bindtap="onReportPick"
+      >{{item}}</view>
+      <view class="sheet-cancel" bindtap="onReportClose">取消</view>
+    </view>
+  </view>
+</view>

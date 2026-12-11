@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "搜索",
+  "usingComponents": {
+    "item-card": "/components/item-card/index",
+    "empty": "/components/empty/index"
+  }
+}

@@ -1,0 +1,84 @@
+<view class="page">
+  <!-- 权限提示（非管理员会看到云端拒绝信息） -->
+  <view wx:if="{{error}}" class="notice pending-bg">{{error}}</view>
+
+  <view class="seg">
+    <view
+      wx:for="{{segments}}"
+      wx:key="*this"
+      class="seg-item {{segIndex === index ? 'on' : ''}}"
+      data-index="{{index}}"
+      bindtap="onSegChange"
+    >
+      {{item}}
+      <view wx:if="{{index === 0 && reports.length > 0}}" class="seg-badge">{{reports.length}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="pad">
+    <view class="sk sk-row"></view>
+    <view class="sk sk-row"></view>
+  </view>
+
+  <!-- 举报处理 -->
+  <block wx:elif="{{segIndex === 0}}">
+    <view wx:if="{{reports.length > 0}}" class="notice pending-bg">待处理 {{reports.length}} 条，处理记录见云开发控制台</view>
+    <empty wx:if="{{reports.length === 0}}" icon="✅" text="暂无待处理举报" />
+    <view wx:else class="cards">
+      <view wx:for="{{reports}}" wx:key="_id" class="card">
+        <view class="r-head">
+          <image class="r-thumb" src="{{item.itemSnapshot.image}}" mode="aspectFill" />
+          <view class="r-mid">
+            <view class="r-title">{{item.itemSnapshot.title}}</view>
+            <view class="r-reason">原因：{{item.reason}}</view>
+            <view class="r-meta">{{item.reporterNickname || '邻居'}} 举报 · {{item.timeText}}</view>
+          </view>
+          <view class="r-status">{{item.itemSnapshot.hidden ? '已隐藏' : item.itemSnapshot.status === 'sold' ? '已卖出' : '在售'}}</view>
+        </view>
+        <view class="r-actions">
+          <button class="btn-mini m-danger-outline" data-itemid="{{item.itemId}}" catchtap="onOff">下架物品</button>
+          <button class="btn-mini m-plain" data-reportid="{{item._id}}" catchtap="onDismiss">驳回</button>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 下架物品 -->
+  <block wx:elif="{{segIndex === 1}}">
+    <empty wx:if="{{offItems.length === 0}}" icon="📦" text="暂无下架物品" />
+    <view wx:else class="cards">
+      <view wx:for="{{offItems}}" wx:key="_id" class="card">
+        <view class="r-head">
+          <image class="r-thumb" src="{{item.images[0]}}" mode="aspectFill" />
+          <view class="r-mid">
+            <view class="r-title">{{item.title}}</view>
+            <view class="r-meta">举报 {{item.reportCount}} 次 · {{item.hiddenReason === 'auto_reports' ? '多人举报自动屏蔽' : item.hiddenReason === 'admin' ? '管理员下架' : item.hiddenReason === 'banned' ? '卖家被封禁' : '已下架'}}</view>
+          </view>
+        </view>
+        <view class="r-actions">
+          <button class="btn-mini m-danger" data-openid="{{item.openid}}" catchtap="onBan">封禁卖家</button>
+          <button class="btn-mini m-primary" data-itemid="{{item._id}}" catchtap="onRestore">恢复上架</button>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 封禁用户 -->
+  <block wx:else>
+    <empty wx:if="{{banned.length === 0}}" icon="👤" text="暂无封禁用户" />
+    <view wx:else class="cards">
+      <view wx:for="{{banned}}" wx:key="_id" class="card">
+        <view class="r-head">
+          <image class="avatar-72" src="{{item.avatarUrl || '/assets/icons/logo.png'}}" mode="aspectFill" />
+          <view class="r-mid">
+            <view class="r-title">{{item.nickname || '用户 ' + item.openid}}</view>
+            <view class="r-meta">封禁于 {{item.timeText}}</view>
+          </view>
+          <button class="btn-mini m-plain" data-openid="{{item.openid}}" catchtap="onUnban">解封</button>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view class="foot-note">详细操作记录见云开发控制台 · 数据库 reports / items / users</view>
+</view>

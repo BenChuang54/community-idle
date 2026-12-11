@@ -1,0 +1,5 @@
+<view class="empty-box">
+  <text class="icon">{{icon}}</text>
+  <text class="txt">{{text}}</text>
+  <button wx:if="{{btnText}}" class="btn-mini m-primary empty-btn" catchtap="onBtn">{{btnText}}</button>
+</view>

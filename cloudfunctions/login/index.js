@@ -1,4 +1,6 @@
 // cloudfunctions/login/index.js — 静默登录：getWXContext 直取 openid，首次进入在 users 建档
+// M2 裁定：role 读 users.role 存量值（管理员由老板在云开发控制台直接改 users.role='admin'），
+// 登录不回写；status='banned' 时拒绝准入（登录页/会话侧给明确文案）。
 const cloud = require('wx-server-sdk')
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
@@ -35,12 +37,27 @@ exports.main = async () => {
     user = found.data[0]
   }
 
+  // 封禁用户：拒绝准入，前端登录页展示 msg（M2 裁定9 补 M1 缺口）
+  if (user.status === 'banned') {
+    return {
+      openid: OPENID,
+      admitted: false,
+      hasProfile: false,
+      nickname: user.nickname || '',
+      avatarUrl: user.avatarUrl || '',
+      role: user.role || 'user',
+      banned: true,
+      msg: '账号已被封禁，如有疑问请联系管理员',
+    }
+  }
+
+  // role 读存量值：控制台把 users.role 改成 admin 后下次登录生效
   return {
     openid: OPENID,
     admitted: !!user.admitted,
     hasProfile: !!(user.nickname && user.avatarUrl),
     nickname: user.nickname || '',
     avatarUrl: user.avatarUrl || '',
-    role: user.role === 'admin' ? 'admin' : 'user',
+    role: user.role || 'user',
   }
 }

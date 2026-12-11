@@ -1,27 +1,48 @@
 <view class="page">
-  <view class="hero">
-    <view class="hero-title">小区闲置</view>
-    <view class="hero-sub">邻里好物 · 面交放心（M1 骨架已就绪）</view>
+  <!-- 搜索入口（§4.1.1） -->
+  <view class="search-entry" hover-class="press-dim" bindtap="onSearchTap">
+    <text class="search-icon">🔍</text>
+    <text class="search-ph">搜索闲置物品</text>
   </view>
 
-  <view class="session-card" wx:if="{{nickname || avatarUrl}}">
-    <image class="session-avatar" src="{{avatarUrl}}" mode="aspectFill" wx:if="{{avatarUrl}}" />
-    <view class="session-name">{{nickname || '邻居'}}</view>
-    <view class="session-tag">已准入</view>
+  <!-- 分类筛选条（§3.5） -->
+  <scroll-view class="chips-bar" scroll-x enhanced show-scrollbar="{{false}}">
+    <view
+      wx:for="{{chips}}"
+      wx:key="*this"
+      class="chip {{item === selCat ? 'on' : ''}} {{item === '免费' && freeOn ? 'on' : ''}}"
+      data-cat="{{item}}"
+      bindtap="onCatTap"
+    >{{item}}</view>
+  </scroll-view>
+
+  <!-- 骨架屏（§3.1）：双列 ×2 -->
+  <view wx:if="{{skeleton}}" class="waterfall">
+    <view class="col">
+      <view class="sk sk-card"></view>
+      <view class="sk sk-card"></view>
+    </view>
+    <view class="col">
+      <view class="sk sk-card"></view>
+      <view class="sk sk-card"></view>
+    </view>
   </view>
 
-  <view class="placeholder-page">
-    <view class="placeholder-icon">🛋️</view>
-    <view class="placeholder-title">物品列表（M2 上线）</view>
-    <view class="placeholder-desc">首页瀑布流、分类筛选、关键词搜索将在 M2 实现，本页为骨架占位。</view>
+  <!-- 网络错误态 -->
+  <empty wx:elif="{{error}}" icon="📡" text="加载失败，请检查网络" btnText="重试" bind:btn="reload" />
+
+  <!-- 空态（§3.6 首页文案） -->
+  <empty wx:elif="{{colA.length === 0 && colB.length === 0}}" icon="📦" text="还没有闲置物品" btnText="发布第一件" bind:btn="onEmptyBtn" />
+
+  <!-- 瀑布流：双列奇偶轮转（L0 近似，见 ts 注释） -->
+  <view wx:else class="waterfall">
+    <view class="col">
+      <item-card wx:for="{{colA}}" wx:key="_id" item="{{item}}" />
+    </view>
+    <view class="col">
+      <item-card wx:for="{{colB}}" wx:key="_id" item="{{item}}" />
+    </view>
   </view>
 
-  <view class="check-card">
-    <view class="check-title">环境自检（开发用）</view>
-    <view class="check-desc">探测云开发环境与 5 个数据库集合是否就绪</view>
-    <button class="check-btn" size="mini" loading="{{checking}}" bindtap="runSetupCheck">
-      {{checkDone && !checkOk ? '再测一次' : '开始自检'}}
-    </button>
-    <view class="check-result {{checkOk ? 'ok' : 'bad'}}" wx:if="{{checkDone}}">{{checkText}}</view>
-  </view>
+  <view wx:if="{{footerText}}" class="footer">{{footerText}}</view>
 </view>

@@ -1,0 +1,156 @@
+/* detail — 物品详情页（§4.3） */
+.page {
+  padding-bottom: 140rpx;
+}
+.skeleton {
+  padding: var(--sp-3);
+}
+.sk-banner {
+  height: 560rpx;
+  border-radius: var(--radius-md);
+}
+.sk-line {
+  height: 40rpx;
+  margin-top: var(--sp-2);
+}
+.w60 {
+  width: 60%;
+}
+.w40 {
+  width: 40%;
+}
+/* 图集 */
+.gallery {
+  position: relative;
+  width: 750rpx;
+}
+.swiper {
+  width: 750rpx;
+  height: 750rpx;
+}
+.gallery-img {
+  width: 100%;
+  height: 100%;
+}
+.gallery-indicator {
+  position: absolute;
+  right: var(--sp-3);
+  bottom: var(--sp-3);
+  background: var(--mask);
+  color: #fff;
+  font-size: 24rpx;
+  border-radius: var(--radius-full);
+  padding: 4rpx 20rpx;
+}
+.body {
+  padding: var(--sp-3);
+}
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.price-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--text-1);
+  margin-top: var(--sp-2);
+  line-height: 1.4;
+}
+.meta {
+  font-size: 24rpx;
+  color: var(--text-3);
+  margin-top: var(--sp-1);
+}
+.sec-label {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: var(--text-1);
+  margin-bottom: var(--sp-2);
+}
+.desc {
+  font-size: 28rpx;
+  color: var(--text-2);
+  line-height: 1.6;
+  word-break: break-all;
+}
+.seller {
+  display: flex;
+  align-items: center;
+}
+.avatar-72 {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: var(--bg-inset);
+}
+.seller-info {
+  margin-left: var(--sp-2);
+}
+.seller-name {
+  font-size: 28rpx;
+  color: var(--text-1);
+  font-weight: 500;
+}
+.seller-sub {
+  font-size: 24rpx;
+  color: var(--text-3);
+  margin-top: 4rpx;
+}
+.safe-pad {
+  height: var(--sp-2);
+}
+/* 底部操作栏 */
+.foot-bar .fav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 96rpx;
+  color: var(--text-2);
+}
+.fav.on .fav-icon {
+  color: var(--price);
+}
+.fav-icon {
+  font-size: 40rpx;
+  line-height: 1;
+}
+.fav-txt {
+  font-size: 20rpx;
+  margin-top: 4rpx;
+}
+.chat-btn {
+  flex: 1;
+  height: 72rpx;
+  line-height: 72rpx;
+  margin: 0 var(--sp-3);
+  font-size: 28rpx;
+}
+.more {
+  font-size: 44rpx;
+  color: var(--text-2);
+  padding: 0 var(--sp-3);
+}
+
+/* ---------- §5 状态表：被屏蔽横幅 + 按钮禁用态 ---------- */
+.blocked-bar {
+  background: rgba(255, 195, 0, 0.15);
+  color: #fa9d3b;
+  font-size: 24rpx;
+  padding: 16rpx 24rpx;
+  text-align: center;
+}
+.btn-off {
+  background: #ededed !important;
+  color: rgba(0, 0, 0, 0.3) !important;
+}
+.fav-off {
+  opacity: 0.4;
+}

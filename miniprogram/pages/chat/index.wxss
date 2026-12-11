@@ -1,0 +1,264 @@
+/* chat — 聊天页（§4.4） */
+.chat-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+/* 摘要条 */
+.summary {
+  display: flex;
+  align-items: center;
+  background: var(--bg-card);
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1rpx solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.summary-thumb {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+}
+.summary-mid {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--sp-2);
+}
+.summary-title {
+  font-size: 26rpx;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.summary-price {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: var(--price);
+  margin-top: 4rpx;
+}
+.summary-price.free {
+  color: var(--free);
+}
+.summary-meet {
+  font-size: 22rpx;
+  color: var(--brand);
+  background: var(--brand-light);
+  border-radius: var(--radius-full);
+  padding: 8rpx 16rpx;
+}
+/* 消息区 */
+.msg-area {
+  flex: 1;
+  min-height: 0;
+  background: var(--bg-page);
+}
+.msg-list {
+  padding: var(--sp-3);
+}
+.time-divider {
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--text-3);
+  padding: var(--sp-2) 0;
+}
+.msg-row {
+  display: flex;
+  margin-bottom: var(--sp-2);
+}
+.msg-row.mine {
+  justify-content: flex-end;
+}
+.bubble {
+  max-width: 70%;
+  font-size: 30rpx;
+  line-height: 1.5;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-1);
+  word-break: break-all;
+}
+.bubble.mine {
+  background: var(--brand);
+  color: #ffffff;
+}
+.msg-img {
+  width: 320rpx;
+  max-height: 320rpx;
+  border-radius: var(--radius-md);
+}
+.anchor {
+  height: 8rpx;
+}
+/* 面交卡片 */
+.meet-card {
+  width: 440rpx;
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3);
+  border: 1rpx solid var(--brand-light);
+}
+.meet-head {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--brand);
+  margin-bottom: var(--sp-2);
+}
+.meet-line {
+  display: flex;
+  margin-bottom: var(--sp-1);
+}
+.meet-k {
+  width: 80rpx;
+  font-size: 24rpx;
+  color: var(--text-3);
+}
+.meet-v {
+  flex: 1;
+  font-size: 26rpx;
+  color: var(--text-1);
+  word-break: break-all;
+}
+.meet-status {
+  margin-top: var(--sp-2);
+  font-size: 24rpx;
+  color: var(--text-3);
+}
+.meet-status.confirmed {
+  color: var(--brand);
+}
+.meet-status.declined {
+  color: var(--danger);
+}
+.meet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+/* 输入区 */
+.input-area {
+  background: var(--bg-card);
+  border-top: 1rpx solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.input-row {
+  display: flex;
+  align-items: center;
+  padding: var(--sp-2) var(--sp-3);
+  gap: var(--sp-1);
+}
+.tool {
+  font-size: 24rpx;
+  color: var(--text-2);
+  background: var(--bg-inset);
+  border-radius: var(--radius-sm);
+  padding: 12rpx 16rpx;
+}
+.tool.on {
+  color: var(--brand);
+  background: var(--brand-light);
+}
+.ipt-msg {
+  flex: 1;
+  min-width: 0;
+  height: 72rpx;
+  background: var(--bg-inset);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--sp-2);
+  font-size: 28rpx;
+}
+.send-btn {
+  height: 72rpx;
+  line-height: 72rpx;
+  padding: 0 var(--sp-3);
+  font-size: 28rpx;
+}
+.panel {
+  border-top: 1rpx solid var(--line);
+  padding: var(--sp-3);
+}
+.quick-item {
+  padding: var(--sp-2);
+  font-size: 28rpx;
+  color: var(--text-1);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  margin-bottom: var(--sp-1);
+}
+.meet-form-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--sp-2);
+}
+.meet-form-k {
+  width: 80rpx;
+  font-size: 26rpx;
+  color: var(--text-2);
+}
+.ipt-meet {
+  flex: 1;
+  height: 72rpx;
+  background: var(--bg-inset);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--sp-2);
+  font-size: 28rpx;
+}
+.meet-send {
+  margin-top: var(--sp-1);
+}
+.meet-safe {
+  margin-top: var(--sp-2);
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+/* ---------- 对方被封禁提示条（§5 状态表） ---------- */
+.banned-bar {
+  background: rgba(255, 195, 0, 0.15);
+  color: #fa9d3b;
+  font-size: 24rpx;
+  padding: 16rpx 24rpx;
+  text-align: center;
+}
+
+/* ---------- 空态（§5：打个招呼吧 + 快捷语） ---------- */
+.chat-empty {
+  padding: 120rpx 0 80rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.chat-empty-icon {
+  font-size: 96rpx;
+  margin-bottom: 24rpx;
+}
+.chat-empty-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.9);
+}
+.chat-empty-sub {
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.55);
+  margin-top: 8rpx;
+}
+.chat-empty-quick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16rpx;
+  margin-top: 32rpx;
+  padding: 0 48rpx;
+}
+.chat-empty-chip {
+  font-size: 26rpx;
+  color: #576b95;
+  background: #f7f7f7;
+  border-radius: 999rpx;
+  padding: 12rpx 28rpx;
+}

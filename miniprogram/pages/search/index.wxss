@@ -1,0 +1,50 @@
+/* search — 搜索页（复用首页卡片流） */
+.page {
+  padding: var(--sp-4);
+  padding-bottom: 32rpx;
+}
+.search-bar {
+  height: 72rpx;
+  background: var(--bg-inset);
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--sp-3);
+}
+.icon {
+  font-size: 28rpx;
+}
+.ipt {
+  flex: 1;
+  margin-left: var(--sp-1);
+  font-size: 28rpx;
+  color: var(--text-1);
+}
+.ph {
+  color: var(--text-3);
+  font-size: 24rpx;
+}
+.waterfall {
+  display: flex;
+  align-items: flex-start;
+  margin-top: var(--sp-2);
+}
+.col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.col:first-child {
+  margin-right: var(--sp-2);
+}
+.sk-card {
+  height: 380rpx;
+}
+.footer {
+  text-align: center;
+  padding: var(--sp-3) 0;
+  font-size: 24rpx;
+  color: var(--text-3);
+}

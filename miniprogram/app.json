@@ -5,18 +5,26 @@
     "pages/messages/messages",
     "pages/profile/profile",
     "pages/login/login",
-    "pages/setup/setup"
+    "pages/setup/setup",
+    "pages/search/index",
+    "pages/item/detail",
+    "pages/chat/index",
+    "pages/profile/settings",
+    "pages/profile/my-items",
+    "pages/profile/favorites",
+    "pages/profile/reports",
+    "pages/admin/index"
   ],
   "window": {
     "navigationBarBackgroundColor": "#ffffff",
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "小区闲置",
-    "backgroundColor": "#f6f6f6",
-    "backgroundTextStyle": "light"
+    "backgroundColor": "#EDEDED",
+    "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#7d7e80",
-    "selectedColor": "#07c160",
+    "color": "#808080",
+    "selectedColor": "#07C160",
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [
@@ -47,6 +55,5 @@
     ]
   },
   "style": "v2",
-  "lazyCodeLoading": "requiredComponents",
   "sitemapLocation": "sitemap.json"
 }

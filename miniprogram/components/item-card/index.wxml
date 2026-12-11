@@ -1,0 +1,20 @@
+<view class="card" bindtap="onTap">
+  <view class="pic-wrap">
+    <image class="pic" src="{{item.images[0]}}" mode="widthFix" lazy-load />
+    <view wx:if="{{item.status === 'sold' || item.hidden}}" class="cover">
+      <text>{{item.status === 'sold' ? '已卖出' : '已下架'}}</text>
+    </view>
+  </view>
+  <view class="body">
+    <view class="title">{{item.title}}</view>
+    <view class="tag-cond {{item.condition === '全新' || item.condition === '九成新' ? 'good' : 'worn'}}">{{item.condition}}</view>
+    <view class="price-row">
+      <view wx:if="{{!item.free}}" class="price">
+        <text class="yen">¥</text><text class="int">{{priceInt}}</text><text wx:if="{{priceDec}}" class="dec">.{{priceDec}}</text>
+      </view>
+      <text wx:else class="tag-free">免费送</text>
+    </view>
+    <view class="meta">{{item.nickname}} · {{timeText}}</view>
+    <view wx:if="{{item.hidden && item.hiddenReason === 'auto_reports'}}" class="hidden-hint">因被举报暂不可见</view>
+  </view>
+</view>

@@ -1,96 +1,113 @@
+/* setup — 首次进入引导 Step2（§4.8） */
 .page {
   min-height: 100vh;
-  padding: 100rpx 48rpx 60rpx;
+  padding: 120rpx 64rpx 60rpx;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-
-.brand {
-  text-align: center;
-  margin-bottom: 60rpx;
-}
-
-.brand-title {
-  font-size: 40rpx;
-  font-weight: 700;
-}
-
-.brand-sub {
-  font-size: 26rpx;
-  color: #9a9a9a;
-  margin-top: 12rpx;
-}
-
-.form-card {
-  background: #ffffff;
-  border-radius: 24rpx;
-  padding: 20rpx 32rpx;
-}
-
-.row {
+.steps {
   display: flex;
   align-items: center;
-  padding: 32rpx 0;
-  border-bottom: 1rpx solid #f2f2f2;
+  gap: 12rpx;
+  margin-bottom: 48rpx;
 }
-
-.row-label {
-  width: 140rpx;
-  font-size: 28rpx;
+.dot {
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: var(--radius-full);
+  background: var(--text-3);
+  transition: all 0.2s;
+}
+.dot.on {
+  width: 24rpx;
+  background: var(--brand);
+}
+.dot.done {
+  width: 24rpx;
+  background: var(--brand);
+}
+.title {
+  font-size: 34rpx;
   font-weight: 600;
+  color: var(--text-1);
 }
-
+.sub {
+  font-size: 28rpx;
+  color: var(--text-2);
+  margin-top: var(--sp-2);
+  text-align: center;
+  line-height: 1.5;
+}
+/* 头像按钮：虚线描边 + 相机角标 */
 .avatar-btn {
-  width: 110rpx;
-  height: 110rpx;
+  position: relative;
+  width: 160rpx;
+  height: 160rpx;
   padding: 0;
-  margin: 0;
+  margin: 64rpx 0;
   border-radius: 50%;
-  background: #f6f6f6;
-  overflow: hidden;
+  background: var(--bg-inset);
+  border: 2rpx dashed var(--text-3);
+  overflow: visible;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-
 .avatar-btn::after {
   border: none;
 }
-
 .avatar-img {
-  width: 110rpx;
-  height: 110rpx;
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
 }
-
 .avatar-plus {
-  font-size: 44rpx;
-  color: #b9b9b9;
+  font-size: 48rpx;
+  color: var(--text-3);
 }
-
-.nickname-input {
-  flex: 1;
-  font-size: 30rpx;
-}
-
-.save-btn {
-  margin-top: 48rpx;
-  background: #07c160;
-  color: #ffffff;
-  border-radius: 14rpx;
-  font-size: 30rpx;
-}
-
-.skip-btn {
-  margin-top: 20rpx;
-  background: #ffffff;
-  color: #9a9a9a;
-  font-size: 28rpx;
-  border-radius: 14rpx;
-}
-
-.error {
-  margin-top: 20rpx;
+.cam {
+  position: absolute;
+  right: -6rpx;
+  bottom: -6rpx;
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  background: var(--brand);
   font-size: 24rpx;
-  color: #fa5151;
-  line-height: 1.6;
+  line-height: 52rpx;
+  text-align: center;
+}
+.nick-ipt {
+  width: 100%;
+  height: 88rpx;
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  text-align: center;
+  font-size: 30rpx;
+  color: var(--text-1);
+}
+.ph {
+  color: var(--text-3);
+  font-size: 28rpx;
+}
+.go {
+  width: 100%;
+  margin-top: var(--sp-4);
+}
+.skip {
+  margin-top: var(--sp-3);
+  background: transparent;
+  color: var(--text-3);
+  font-size: 28rpx;
+}
+.skip::after {
+  border: none;
+}
+.error {
+  margin-top: var(--sp-2);
+  font-size: 24rpx;
+  color: var(--danger);
   word-break: break-all;
 }

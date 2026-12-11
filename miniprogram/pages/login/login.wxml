@@ -1,24 +1,34 @@
 <view class="page">
+  <!-- 步骤指示（§4.8：两步点，当前步拉长胶囊） -->
+  <view class="steps">
+    <view class="dot on"></view>
+    <view class="dot"></view>
+  </view>
+
+  <!-- 品牌位（96rpx 圆，$brand-light 底） -->
   <view class="brand">
     <view class="brand-icon">🏘️</view>
-    <view class="brand-title">小区闲置</view>
-    <view class="brand-sub">仅限本小区居民 · 凭邀请码进入</view>
+    <view class="brand-title">欢迎加入小区闲置集市</view>
+    <view class="brand-sub">输入物业群发放的邀请码</view>
   </view>
 
-  <view class="form-card">
-    <view class="field-label">邀请码</view>
-    <input
-      class="field-input"
-      placeholder="请输入邀请码"
-      value="{{code}}"
-      confirm-type="done"
-      bindinput="onCodeInput"
-      bindconfirm="onSubmit"
-    />
-    <view class="hint">{{hint}}</view>
-    <button class="submit-btn" loading="{{submitting}}" bindtap="onSubmit">进入小区</button>
-    <view class="error" wx:if="{{error}}">{{error}}</view>
-  </view>
+  <!-- 邀请码输入（88rpx，居中大字，原位红字报错） -->
+  <input
+    class="code-ipt"
+    placeholder="邀请码"
+    placeholder-class="ph"
+    value="{{code}}"
+    confirm-type="done"
+    bindinput="onCodeInput"
+    bindconfirm="onSubmit"
+  />
+  <view class="error" wx:if="{{error}}">{{error}}</view>
 
-  <view class="dev-info" wx:if="{{openid}}">开发信息：你的 openid 已建档（{{openid}}），等待邀请码验证</view>
+  <button class="btn primary hp go" disabled="{{submitting || !code}}" bindtap="onSubmit">
+    {{submitting ? '验证中…' : '进入'}}
+  </button>
+
+  <view class="agree">继续即代表同意<text class="link">《用户协议》</text>与<text class="link">《隐私政策》</text>（M3 上线）</view>
+
+  <view class="dev-info" wx:if="{{openid}}">openid 已建档：{{openid}}</view>
 </view>

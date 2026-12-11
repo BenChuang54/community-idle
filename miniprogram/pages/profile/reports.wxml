@@ -1,0 +1,28 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="pad">
+    <view class="sk sk-row"></view>
+    <view class="sk sk-row"></view>
+  </view>
+
+  <empty wx:elif="{{error}}" icon="📡" text="加载失败，下拉重试" />
+
+  <empty wx:elif="{{reports.length === 0}}" icon="🚩" text="没有举报记录" btnText="去逛逛" bind:btn="goHome" />
+
+  <view wx:else class="list">
+    <view
+      wx:for="{{reports}}"
+      wx:key="_id"
+      class="report-card"
+      data-itemid="{{item.itemId}}"
+      bindtap="onReportTap"
+    >
+      <image class="thumb" src="{{item.itemSnapshot.image}}" mode="aspectFill" />
+      <view class="mid">
+        <view class="title">{{item.itemSnapshot.title}}</view>
+        <view class="reason">举报原因：{{item.reason}}</view>
+        <view class="time">{{item.timeText}}</view>
+      </view>
+      <view class="status {{item.statusClass}}">{{item.statusText}}</view>
+    </view>
+  </view>
+</view>

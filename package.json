@@ -1,0 +1,13 @@
+{
+  "name": "community-idle",
+  "version": "1.0.0",
+  "description": "小区居民可发布/浏览/搜索闲置、私信议价、约定面交的微信小程序（含前后端）。目标打磨成可复用的社区二手交易产品模板。",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

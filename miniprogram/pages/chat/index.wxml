@@ -1,0 +1,124 @@
+<view class="chat-page">
+  <!-- 摘要条 sticky（§4.4：缩略图+标题+价格，点击回详情） -->
+  <view class="summary" wx:if="{{chat}}" bindtap="onItemTap">
+    <image class="summary-thumb" src="{{chat.itemImage}}" mode="aspectFill" />
+    <view class="summary-mid">
+      <view class="summary-title">{{chat.itemTitle}}</view>
+      <view class="summary-price" wx:if="{{!chat.itemFree}}">¥{{chat.itemPrice}}</view>
+      <view class="summary-price free" wx:else>免费送</view>
+    </view>
+    <view wx:if="{{chat.meetStatus === 'confirmed'}}" class="summary-meet">🤝 已约定面交</view>
+    <view wx:elif="{{chat.meetStatus === 'pending'}}" class="summary-meet">🤝 待确认面交</view>
+  </view>
+
+  <!-- 对方被封禁提示条（§5 状态表） -->
+  <view class="banned-bar" wx:if="{{peerBanned}}">⚠️ 对方账号已被封禁，消息可能无法送达</view>
+
+  <!-- 消息区 -->
+  <scroll-view class="msg-area" scroll-y scroll-into-view="{{scrollInto}}" scroll-with-animation>
+    <view class="msg-list">
+      <!-- 空态（§5：打个招呼吧 + 快捷语） -->
+      <view class="chat-empty" wx:if="{{chat && msgs.length === 0}}">
+        <view class="chat-empty-icon">💬</view>
+        <view class="chat-empty-title">打个招呼吧</view>
+        <view class="chat-empty-sub">礼貌的开场更容易成交</view>
+        <view class="chat-empty-quick">
+          <view
+            wx:for="{{QUICK_REPLIES}}"
+            wx:key="*this"
+            class="chat-empty-chip"
+            data-text="{{item}}"
+            bindtap="onQuickPick"
+          >{{item}}</view>
+        </view>
+      </view>
+      <block wx:for="{{msgs}}" wx:key="_id">
+        <!-- 时间分隔（>5min） -->
+        <view wx:if="{{item.showTime}}" class="time-divider">{{item.timeText}}</view>
+
+        <!-- 面交卡片（440rpx） -->
+        <view wx:if="{{item.type === 'meet'}}" class="msg-row {{item.mine ? 'mine' : ''}}">
+          <view class="meet-card">
+            <view class="meet-head">🤝 面交邀请</view>
+            <view class="meet-line"><text class="meet-k">地点</text><text class="meet-v">{{item.meet.place}}</text></view>
+            <view class="meet-line"><text class="meet-k">时间</text><text class="meet-v">{{item.meet.time}}</text></view>
+            <view wx:if="{{item.meet.note}}" class="meet-line"><text class="meet-k">备注</text><text class="meet-v">{{item.meet.note}}</text></view>
+            <view class="meet-status confirmed" wx:if="{{item.meet.status === 'confirmed'}}">✓ 已确认</view>
+            <view class="meet-status declined" wx:elif="{{item.meet.status === 'declined'}}">已婉拒</view>
+            <view wx:elif="{{item.mine}}" class="meet-status pending">等待对方确认</view>
+            <view wx:else class="meet-actions">
+              <button class="btn-mini m-plain" data-id="{{item._id}}" data-accept="0" catchtap="onMeetRespond">婉拒</button>
+              <button class="btn-mini m-primary" data-id="{{item._id}}" data-accept="1" catchtap="onMeetRespond">确认面交</button>
+            </view>
+          </view>
+        </view>
+
+        <!-- 图片消息（≤320rpx） -->
+        <view wx:elif="{{item.type === 'image'}}" class="msg-row {{item.mine ? 'mine' : ''}}">
+          <image
+            class="msg-img"
+            src="{{item.imageFileID}}"
+            mode="aspectFill"
+            data-url="{{item.imageFileID}}"
+            bindtap="onPreviewMsgImage"
+          />
+        </view>
+
+        <!-- 文本气泡（我方绿底白字为有意设计，CTO 拍板） -->
+        <view wx:else class="msg-row {{item.mine ? 'mine' : ''}}">
+          <view class="bubble {{item.mine ? 'mine' : ''}}">{{item.text}}</view>
+        </view>
+      </block>
+      <view id="chat-bottom" class="anchor"></view>
+    </view>
+  </scroll-view>
+
+  <!-- 输入区 -->
+  <view class="input-area">
+    <view class="input-row">
+      <view class="tool {{panel === 'quick' ? 'on' : ''}}" bindtap="onQuickOpen">快捷</view>
+      <input
+        class="ipt-msg"
+        value="{{input}}"
+        placeholder="说点什么…"
+        confirm-type="send"
+        bindinput="onInput"
+        bindconfirm="onSendText"
+      />
+      <view class="tool {{panel === 'meet' ? 'on' : ''}}" bindtap="onMeetOpen">🤝 面交</view>
+      <view class="tool" bindtap="onPickImage">📷</view>
+      <button class="btn primary send-btn {{sending ? 'btn-disabled' : ''}}" disabled="{{sending || !input}}" bindtap="onSendText">发送</button>
+    </view>
+
+    <!-- 快捷语面板 -->
+    <view wx:if="{{panel === 'quick'}}" class="panel">
+      <view
+        wx:for="{{QUICK_REPLIES}}"
+        wx:key="*this"
+        class="quick-item"
+        data-text="{{item}}"
+        bindtap="onQuickPick"
+      >{{item}}</view>
+    </view>
+
+    <!-- 面交面板（§4.4：预设地点+时间+备注） -->
+    <view wx:if="{{panel === 'meet'}}" class="panel">
+      <view class="meet-form">
+        <view class="meet-form-row">
+          <text class="meet-form-k">地点</text>
+          <input class="ipt-meet" value="{{meetPlace}}" maxlength="30" placeholder="如：小区北门快递柜旁" bindinput="onMeetPlace" />
+        </view>
+        <view class="meet-form-row">
+          <text class="meet-form-k">时间</text>
+          <input class="ipt-meet" value="{{meetTime}}" maxlength="30" placeholder="如：周六 15:00" bindinput="onMeetTime" />
+        </view>
+        <view class="meet-form-row">
+          <text class="meet-form-k">备注</text>
+          <input class="ipt-meet" value="{{meetNote}}" maxlength="50" placeholder="选填，如：物品较重请带小推车" bindinput="onMeetNote" />
+        </view>
+        <button class="btn primary hp meet-send" bindtap="onMeetSend">发送面交邀请</button>
+        <view class="meet-safe">当面查验再付款，谨防诈骗</view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,39 @@
+/* my-items — 我的发布 */
+.page {
+  padding: var(--sp-3);
+}
+.seg {
+  display: flex;
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  padding: 4rpx;
+  margin-bottom: var(--sp-3);
+}
+.seg-item {
+  flex: 1;
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: var(--text-2);
+  border-radius: var(--radius-sm);
+}
+.seg-item.on {
+  background: var(--bg-card);
+  color: var(--text-1);
+  font-weight: 500;
+}
+.pad {
+  padding: var(--sp-1);
+}
+.sk-row {
+  height: 200rpx;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--sp-2);
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}

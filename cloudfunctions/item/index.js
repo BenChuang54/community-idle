@@ -172,17 +172,14 @@ exports.main = async (event) => {
     // ---------- 收藏列表 ----------
     if (action === 'favList') {
       const u = await db.collection('users').where({ openid: OPENID }).limit(1).get()
-      const ids = (u.data[0] && u.data[0].favorites) || []
+      const ids = (u.data[0] && (u.data[0].favorites || [])) || []
       if (ids.length === 0) return ok({ items: [] })
-      // favorites 有序：按收藏顺序倒排展示（最新收藏在前）
-      const reversed = ids.slice().reverse()
-      const items = []
-      for (const id of reversed.slice(0, 100)) {
-        try {
-          const r = await db.collection('items').doc(id).get()
-          if (r.data) items.push(r.data)
-        } catch (e) {}
-      }
+      // 一次 in 查询取回全部收藏（避免逐条 get 的 N+1），按收藏顺序（最新在前）重排
+      const wanted = ids.slice().reverse().slice(0, 100)
+      const res = await db.collection('items').where({ _id: _.in(wanted) }).get()
+      const byId = {}
+      for (const it of res.data) byId[it._id] = it
+      const items = wanted.map((id) => byId[id]).filter(Boolean)
       return ok({ items })
     }
 

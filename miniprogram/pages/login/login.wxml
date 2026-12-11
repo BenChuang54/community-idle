@@ -24,7 +24,7 @@
   />
   <view class="error" wx:if="{{error}}">{{error}}</view>
 
-  <button class="btn primary hp go" disabled="{{submitting || !code}}" bindtap="onSubmit">
+  <button class="btn primary go" hover-class="hp" disabled="{{submitting || !code}}" bindtap="onSubmit">
     {{submitting ? '验证中…' : '进入'}}
   </button>
 

@@ -71,7 +71,7 @@
   </view>
 
   <view class="tip">线下当面交易，平台不代收货款</view>
-  <button class="btn primary hp submit {{submitting ? 'btn-disabled' : ''}}" disabled="{{submitting}}" bindtap="onSubmit">
+  <button class="btn primary submit {{submitting ? 'btn-disabled' : ''}}" hover-class="hp" disabled="{{submitting}}" bindtap="onSubmit">
     {{uploading ? '上传图片中…' : submitting ? '发布中…' : '发布'}}
   </button>
 </view>

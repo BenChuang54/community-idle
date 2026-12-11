@@ -24,7 +24,7 @@
     bindinput="onNicknameInput"
   />
 
-  <button class="btn primary hp go" disabled="{{saving || uploading}}" bindtap="onSaveTap">
+  <button class="btn primary go" hover-class="hp" disabled="{{saving || uploading}}" bindtap="onSaveTap">
     {{uploading ? '头像上传中…' : '完成'}}
   </button>
   <button class="skip" bindtap="onSkipTap" disabled="{{saving}}">先跳过</button>

@@ -135,7 +135,7 @@
           <text class="meet-form-k">备注</text>
           <input class="ipt-meet" value="{{meetNote}}" maxlength="50" placeholder="选填，如：物品较重请带小推车" bindinput="onMeetNote" />
         </view>
-        <button class="btn primary hp meet-send" bindtap="onMeetSend">发送面交邀请</button>
+        <button class="btn primary meet-send" hover-class="hp" bindtap="onMeetSend">发送面交邀请</button>
         <view class="meet-safe">📍 当面查验再付款，谨防诈骗</view>
       </view>
     </view>

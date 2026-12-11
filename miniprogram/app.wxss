@@ -118,6 +118,9 @@ page {
   line-height: 1;
   margin: 0;
   box-sizing: border-box;
+  /* 微信 button 默认 width:184px 优先级高于 class，须 !important 压制（同 .btn-off 约定）；flex:none 防父级 flex 拉伸（F2-残） */
+  width: auto !important;
+  flex: none;
 }
 .btn-mini::after { border: none; }
 .btn-mini.m-primary { background: var(--brand); color: #fff; }

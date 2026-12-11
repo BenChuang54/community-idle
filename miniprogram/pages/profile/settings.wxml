@@ -50,7 +50,7 @@
           bindinput="onBuilding"
         />
       </view>
-      <button class="btn primary hp {{saving ? 'btn-disabled' : ''}}" disabled="{{saving}}" bindtap="onSave">保存</button>
+      <button class="btn primary {{saving ? 'btn-disabled' : ''}}" hover-class="hp" disabled="{{saving}}" bindtap="onSave">保存</button>
     </view>
   </view>
 </view>

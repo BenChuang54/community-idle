@@ -71,7 +71,7 @@
   word-break: break-all;
 }
 .go {
-  width: 100%;
+  width: 100% !important; /* 微信 button 默认 width 优先级更高，须 !important（同 .btn-off 约定） */
   margin-top: var(--sp-4);
 }
 .agree {

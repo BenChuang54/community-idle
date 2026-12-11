@@ -81,6 +81,17 @@ page {
   color: var(--disabled-text);
 }
 
+/* .primary 与 .btn-primary 等价（页面存在 `btn primary` 写法，F1 修复） */
+.primary {
+  background: var(--brand);
+  color: #ffffff;
+}
+.primary.hp { background: var(--brand-press); }
+.primary.btn-disabled {
+  background: var(--disabled-bg);
+  color: var(--disabled-text);
+}
+
 .btn-secondary { background: var(--bg-inset); color: var(--text-1); }
 .btn-secondary.hp { background: #ececec; }
 
@@ -239,6 +250,45 @@ page {
   border-radius: 24rpx 24rpx 0 0;
   z-index: 101;
   padding-bottom: env(safe-area-inset-bottom);
+}
+/* 弹层内容（F3 修复：此前 sheet-title/item/cancel 零定义裸奔） */
+.sheet-title {
+  text-align: center;
+  padding: 32rpx 0 8rpx;
+  font-size: 28rpx;
+  color: var(--text-2);
+  font-weight: 500;
+}
+.sheet-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 112rpx;
+  font-size: 32rpx;
+  color: var(--text-1);
+  position: relative;
+}
+.sheet-item::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1rpx;
+  background: var(--line);
+  transform: scaleY(0.5);
+}
+.sheet-item:last-child::after { display: none; }
+.sheet-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 112rpx;
+  font-size: 32rpx;
+  color: var(--text-1);
+  font-weight: 500;
+  margin-top: 12rpx;
+  border-top: 1rpx solid var(--line);
 }
 
 /* ---- 固定底栏（112rpx + 安全区；仅底栏与弹层允许阴影 §2.7） ---- */

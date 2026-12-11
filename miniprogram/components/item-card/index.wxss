@@ -13,6 +13,19 @@
   width: 100%;
   display: block;
 }
+/* 无图占位（§3.1，记录项②） */
+.pic-empty {
+  width: 100%;
+  height: 340rpx;
+  background: var(--bg-inset);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pic-empty .ico {
+  font-size: 64rpx;
+  opacity: 0.35;
+}
 .cover {
   position: absolute;
   top: 0;

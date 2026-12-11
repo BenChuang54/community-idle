@@ -75,3 +75,7 @@
   margin-left: var(--sp-2);
   font-size: 30rpx;
 }
+/* 保存按钮整宽：微信 button 默认 width 优先级更高，须 !important（同 .btn-off 约定） */
+.sheet .btn {
+  width: 100% !important;
+}

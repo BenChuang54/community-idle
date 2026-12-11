@@ -1,6 +1,7 @@
 <view class="row" bindtap="onTap">
   <view class="thumb-wrap">
-    <image class="thumb" src="{{item.images[0]}}" mode="aspectFill" lazy-load />
+    <image wx:if="{{item.images.length}}" class="thumb" src="{{item.images[0]}}" mode="aspectFill" lazy-load />
+    <view wx:else class="thumb-empty"><text class="ico">📷</text></view>
     <view wx:if="{{item.status === 'sold' || item.hidden}}" class="thumb-cover">
       <text>{{item.status === 'sold' ? '已卖出' : '已下架'}}</text>
     </view>
@@ -8,7 +9,7 @@
   <view class="info">
     <view class="title">{{item.title}}</view>
     <view class="tag-cond {{item.condition === '全新' || item.condition === '九成新' ? 'good' : 'worn'}}">{{item.condition}}</view>
-    <view class="price-row">
+    <view class="price-row {{gray ? 'gray-price' : ''}}">
       <view wx:if="{{!item.free}}" class="price">
         <text class="yen">¥</text><text class="int">{{priceInt}}</text><text wx:if="{{priceDec}}" class="dec">.{{priceDec}}</text>
       </view>

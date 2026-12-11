@@ -142,6 +142,8 @@
 }
 .submit {
   margin-top: var(--sp-2);
+  /* 微信 button 默认 width:184px 优先级高于普通 class 选择器，须 !important 压制（同 .btn-off 约定）（F2） */
+  width: 100% !important;
 }
 .tip {
   margin-top: var(--sp-3);

@@ -11,6 +11,7 @@ Component({
     priceInt: '',
     priceDec: '',
     stateText: '',
+    gray: false,
   },
   observers: {
     item(it: IItem | null) {
@@ -19,7 +20,8 @@ Component({
       let stateText = '在售'
       if (it.status === 'sold') stateText = '已卖出'
       if (it.hidden) stateText = '已下架'
-      this.setData({ priceInt: int, priceDec: dec, stateText })
+      const gray = it.status === 'sold' || !!it.hidden
+      this.setData({ priceInt: int, priceDec: dec, stateText, gray })
     },
   },
   methods: {

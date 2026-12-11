@@ -1,6 +1,7 @@
 <view class="card" bindtap="onTap">
   <view class="pic-wrap">
-    <image class="pic" src="{{item.images[0]}}" mode="widthFix" lazy-load />
+    <image wx:if="{{item.images.length}}" class="pic" src="{{item.images[0]}}" mode="widthFix" lazy-load />
+    <view wx:else class="pic-empty"><text class="ico">📷</text></view>
     <view wx:if="{{item.status === 'sold' || item.hidden}}" class="cover">
       <text>{{item.status === 'sold' ? '已卖出' : '已下架'}}</text>
     </view>

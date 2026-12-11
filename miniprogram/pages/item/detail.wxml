@@ -14,7 +14,7 @@
           <image class="gallery-img" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreview" />
         </swiper-item>
       </swiper>
-      <view class="gallery-indicator">{{current + 1}}/{{item.images.length}}</view>
+      <view wx:if="{{item.images.length > 1}}" class="gallery-indicator">{{current + 1}}/{{item.images.length}}</view>
       <!-- §4.3 右上「⋯」圆形悬浮钮（72rpx $mask 底白字）→ 举报弹层 -->
       <view wx:if="{{btnState === 'chat'}}" class="more-fab" bindtap="onReportOpen">⋯</view>
     </view>

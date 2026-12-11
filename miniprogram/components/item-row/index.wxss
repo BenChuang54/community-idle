@@ -57,6 +57,29 @@
   display: flex;
   align-items: baseline;
 }
+/* 已卖出/已下架：价格区变灰（§3.1，记录项②） */
+.price-row.gray-price .price,
+.price-row.gray-price .price .yen,
+.price-row.gray-price .price .int,
+.price-row.gray-price .price .dec {
+  color: var(--text-3);
+}
+.price-row.gray-price .tag-free {
+  color: var(--text-3);
+  background: var(--bg-inset);
+}
+.thumb-empty {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-inset);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.thumb-empty .ico {
+  font-size: 64rpx;
+  opacity: 0.35;
+}
 .state {
   margin-top: var(--sp-1);
   font-size: 24rpx;

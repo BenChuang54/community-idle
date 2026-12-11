@@ -1,0 +1,25 @@
+# 依赖与构建
+node_modules/
+dist/
+*.tsbuildinfo
+
+# 微信小程序
+miniprogram_npm/
+project.private.config.json
+
+# 云开发本地
+cloudbaserc.local.json
+.cloudbase/
+
+# 环境与密钥
+.env
+.env.*
+*.pem
+*.key
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

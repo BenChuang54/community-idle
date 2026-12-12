@@ -123,24 +123,34 @@ async function closePendingMeets(chatId) {
 // 到期通知统一文本（恰一次去重的 key 之一，多处发送必须同文同源）
 const EXPIRED_TEXT = '预留已到期，物品重新开放'
 
-// 通知恰一次（可恢复）：消息本身即占坑——以确定性 _id 写入，写入成功即已发送，进程中断不留「已占未发」残态。
-// _id 冲突 = 已发送（并发重试 / 上次已写但响应丢失），判据与错误类型无关：冲突后回查消息存在性；
-// 写入失败且消息不存在 → 向上抛（可重试补发），不误判为重复。since 为事件锚点（同事件多路径必须一致）
+// 通知恰一次（可恢复）：消息本身即占坑——以确定性 _id（含毫秒级事件锚点）直接写消息，写入成功即已发送，
+// 任意点中断不留残态。去重只看 _id 存在性：同会话多次同文事件锚点毫秒值不同，_id 不同互不影响；
+// _id 冲突判定回查存在性（与错误类型无关，DB 错误不误判）；消息已存在但会话摘要未更新（上次更新中断）
+// → 补修 lastMsg；真实写入失败向上抛可重试补发
 async function pushMsgOnce(chatId, from, text, since) {
   if (!chatId) return
   if (!since) return pushMsg(chatId, from, text)
-  const dup = await db.collection('messages').where({ chatId, from, text, createdAt: _.gte(since - 1000) }).count()
-  if (dup.total > 0) return
-  const msgId = 'ntf-' + crypto.createHash('sha1').update(chatId + '|' + from + '|' + text + '|' + Math.floor((since - 1000) / 60000)).digest('hex')
-  const now = Date.now()
-  try {
-    await db.collection('messages').add({ data: { _id: msgId, chatId, from, type: 'text', text, imageFileID: '', meet: null, createdAt: now } })
-  } catch (e) {
-    const exists = await db.collection('messages').where({ _id: msgId }).count()
-    if (!exists.total) throw e
-    return
+  const msgId = 'ntf-' + crypto.createHash('sha1').update(chatId + '|' + from + '|' + text + '|' + since).digest('hex')
+  const findMsg = async () => {
+    const res = await db.collection('messages').where({ _id: msgId }).limit(1).get()
+    return res.data[0] || null
   }
-  await db.collection('chats').doc(chatId).update({ data: { lastMsg: { type: 'text', text, at: now }, updatedAt: now } })
+  let msg = await findMsg()
+  if (!msg) {
+    try {
+      const now = Date.now()
+      await db.collection('messages').add({ data: { _id: msgId, chatId, from, type: 'text', text, imageFileID: '', meet: null, createdAt: now } })
+      msg = { chatId, from, type: 'text', text, createdAt: now }
+    } catch (e) {
+      msg = await findMsg()
+      if (!msg) throw e // 真实写入失败（非冲突）向上抛，调用方重试可补发
+    }
+  }
+  // 摘要修复：会话 lastMsg 落后于本消息（写入成功但摘要更新中断）→ 补齐
+  const chatDoc = (await db.collection('chats').doc(chatId).get()).data
+  if (chatDoc && (!chatDoc.lastMsg || (chatDoc.lastMsg.at || 0) < msg.createdAt)) {
+    await db.collection('chats').doc(chatId).update({ data: { lastMsg: { type: 'text', text, at: msg.createdAt }, updatedAt: Date.now() } })
+  }
 }
 
 // 兜底恢复：到期预留的清理中断残留。两种残态均可恢复：

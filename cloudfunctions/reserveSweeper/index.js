@@ -12,23 +12,32 @@ const _ = db.command
 const EXPIRED_TEXT = '预留已到期，物品重新开放'
 const crypto = require('crypto')
 
-// 通知恰一次（可恢复，与 item 云函数同机制）：消息本身即占坑——确定性 _id 写入成功即已发送，
-// 中断不留「已占未发」残态；_id 冲突判据为回查消息存在性（与错误类型无关），写入失败且消息
-// 不存在则向上抛可重试。since 与 item 恢复路径一致（均用 lockedUntil），同事件恰一次
+// 通知恰一次（可恢复，与 item 云函数同机制）：消息本身即占坑——确定性 _id（含毫秒级事件锚点）直写消息，
+// 去重只看 _id 存在性（同会话多次同文事件锚点毫秒值不同，互不影响）；冲突后回查存在性判定（与错误类型
+// 无关）；消息已存在但会话摘要未更新（上次更新中断）→ 补修 lastMsg；真实写入失败向上抛可重试。
+// since 与 item 恢复路径一致（均用 lockedUntil），同事件恰一次
 async function pushMsgOnce(chatId, from, text, since) {
   if (!chatId) return
-  const dup = await db.collection('messages').where({ chatId, from, text, createdAt: _.gte((since || 0) - 1000) }).count()
-  if (dup.total > 0) return
-  const msgId = 'ntf-' + crypto.createHash('sha1').update(chatId + '|' + from + '|' + text + '|' + Math.floor(((since || 0) - 1000) / 60000)).digest('hex')
-  const now = Date.now()
-  try {
-    await db.collection('messages').add({ data: { _id: msgId, chatId, from, type: 'text', text, imageFileID: '', meet: null, createdAt: now } })
-  } catch (e) {
-    const exists = await db.collection('messages').where({ _id: msgId }).count()
-    if (!exists.total) throw e
-    return
+  const msgId = 'ntf-' + crypto.createHash('sha1').update(chatId + '|' + from + '|' + text + '|' + since).digest('hex')
+  const findMsg = async () => {
+    const res = await db.collection('messages').where({ _id: msgId }).limit(1).get()
+    return res.data[0] || null
   }
-  await db.collection('chats').doc(chatId).update({ data: { lastMsg: { type: 'text', text, at: now }, updatedAt: now } })
+  let msg = await findMsg()
+  if (!msg) {
+    try {
+      const now = Date.now()
+      await db.collection('messages').add({ data: { _id: msgId, chatId, from, type: 'text', text, imageFileID: '', meet: null, createdAt: now } })
+      msg = { chatId, from, type: 'text', text, createdAt: now }
+    } catch (e) {
+      msg = await findMsg()
+      if (!msg) throw e
+    }
+  }
+  const chatDoc = (await db.collection('chats').doc(chatId).get()).data
+  if (chatDoc && (!chatDoc.lastMsg || (chatDoc.lastMsg.at || 0) < msg.createdAt)) {
+    await db.collection('chats').doc(chatId).update({ data: { lastMsg: { type: 'text', text, at: msg.createdAt }, updatedAt: Date.now() } })
+  }
 }
 
 // 过期预留清理（幂等，可重复执行）：补卡片状态、关闭面交卡、补通知（恰一次）、打 cleanupDone 标记

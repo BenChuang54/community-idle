@@ -12,27 +12,23 @@ const _ = db.command
 const EXPIRED_TEXT = '预留已到期，物品重新开放'
 const crypto = require('crypto')
 
-// 通知恰一次（并发安全，与 item 云函数同机制）：先查已发消息，再以确定性 _id 占坑，占坑失败不重发；
-// 占坑后发送失败释放坑位，重试可补发。堵住「并发重试两次查询同时未命中」竞态
+// 通知恰一次（可恢复，与 item 云函数同机制）：消息本身即占坑——确定性 _id 写入成功即已发送，
+// 中断不留「已占未发」残态；_id 冲突判据为回查消息存在性（与错误类型无关），写入失败且消息
+// 不存在则向上抛可重试。since 与 item 恢复路径一致（均用 lockedUntil），同事件恰一次
 async function pushMsgOnce(chatId, from, text, since) {
   if (!chatId) return
   const dup = await db.collection('messages').where({ chatId, from, text, createdAt: _.gte((since || 0) - 1000) }).count()
   if (dup.total > 0) return
-  const slotId = 'ntf-' + crypto.createHash('sha1').update(chatId + '|' + from + '|' + text + '|' + Math.floor(((since || 0) - 1000) / 60000)).digest('hex')
-  let claimed = true
+  const msgId = 'ntf-' + crypto.createHash('sha1').update(chatId + '|' + from + '|' + text + '|' + Math.floor(((since || 0) - 1000) / 60000)).digest('hex')
+  const now = Date.now()
   try {
-    await db.collection('config').add({ data: { _id: slotId, chatId, from, text, createdAt: Date.now() } })
+    await db.collection('messages').add({ data: { _id: msgId, chatId, from, type: 'text', text, imageFileID: '', meet: null, createdAt: now } })
   } catch (e) {
-    claimed = false
+    const exists = await db.collection('messages').where({ _id: msgId }).count()
+    if (!exists.total) throw e
+    return
   }
-  if (!claimed) return
-  try {
-    const now = Date.now()
-    await db.collection('messages').add({ data: { chatId, from, type: 'text', text, imageFileID: '', meet: null, createdAt: now } })
-    await db.collection('chats').doc(chatId).update({ data: { lastMsg: { type: 'text', text, at: now }, updatedAt: now } })
-  } catch (e) {
-    try { await db.collection('config').doc(slotId).remove() } catch (e2) {}
-  }
+  await db.collection('chats').doc(chatId).update({ data: { lastMsg: { type: 'text', text, at: now }, updatedAt: now } })
 }
 
 // 过期预留清理（幂等，可重复执行）：补卡片状态、关闭面交卡、补通知（恰一次）、打 cleanupDone 标记

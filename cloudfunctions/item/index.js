@@ -123,27 +123,24 @@ async function closePendingMeets(chatId) {
 // 到期通知统一文本（恰一次去重的 key 之一，多处发送必须同文同源）
 const EXPIRED_TEXT = '预留已到期，物品重新开放'
 
-// 通知恰一次（并发安全）：先查消息是否已发，再以确定性 _id 占坑（占坑失败的并发调用方不发）。
-// 占坑后发送失败则释放坑位，保证后续重试仍可补发——查重+占坑双保险堵住「两次查询同时未命中」竞态
+// 通知恰一次（可恢复）：消息本身即占坑——以确定性 _id 写入，写入成功即已发送，进程中断不留「已占未发」残态。
+// _id 冲突 = 已发送（并发重试 / 上次已写但响应丢失），判据与错误类型无关：冲突后回查消息存在性；
+// 写入失败且消息不存在 → 向上抛（可重试补发），不误判为重复。since 为事件锚点（同事件多路径必须一致）
 async function pushMsgOnce(chatId, from, text, since) {
   if (!chatId) return
   if (!since) return pushMsg(chatId, from, text)
   const dup = await db.collection('messages').where({ chatId, from, text, createdAt: _.gte(since - 1000) }).count()
   if (dup.total > 0) return
-  const slotId = 'ntf-' + crypto.createHash('sha1').update(chatId + '|' + from + '|' + text + '|' + Math.floor((since - 1000) / 60000)).digest('hex')
-  let claimed = true
+  const msgId = 'ntf-' + crypto.createHash('sha1').update(chatId + '|' + from + '|' + text + '|' + Math.floor((since - 1000) / 60000)).digest('hex')
+  const now = Date.now()
   try {
-    await db.collection('config').add({ data: { _id: slotId, chatId, from, text, createdAt: Date.now() } })
+    await db.collection('messages').add({ data: { _id: msgId, chatId, from, type: 'text', text, imageFileID: '', meet: null, createdAt: now } })
   } catch (e) {
-    claimed = false // 坑位已占：并发重试已受理，不重发
+    const exists = await db.collection('messages').where({ _id: msgId }).count()
+    if (!exists.total) throw e
+    return
   }
-  if (!claimed) return
-  try {
-    return await pushMsg(chatId, from, text)
-  } catch (e) {
-    try { await db.collection('config').doc(slotId).remove() } catch (e2) {} // 释放坑位，重试可补发
-    throw e
-  }
+  await db.collection('chats').doc(chatId).update({ data: { lastMsg: { type: 'text', text, at: now }, updatedAt: now } })
 }
 
 // 兜底恢复：到期预留的清理中断残留。两种残态均可恢复：
@@ -185,7 +182,8 @@ async function finishReservation(itemId, status, reason, reservationId) {
           : status === 'done'
             ? '已成交，预留完成'
             : '预留已结束' + (reason ? '：' + reason : '')
-      await pushMsg(r.chatId, r.buyer, text)
+      // 有稳定事件锚点（锁定/确认时间）走恰一次；无锚点（pending 直接终结）保持普通发送
+      await pushMsgOnce(r.chatId, r.buyer, text, r.lockedUntil || r.confirmedAt || 0)
     }
     if (status === 'expired' || status === 'cancelled') await closePendingMeets(r.chatId)
     // 清理完成标记：中断后 sweeper/读路径恢复据此补齐（已标记则不重复清理）

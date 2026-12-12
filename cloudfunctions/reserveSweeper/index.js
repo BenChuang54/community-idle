@@ -54,20 +54,20 @@ exports.main = async (event) => {
         .collection('items')
         .where({ _id: r.itemId, status: 'reserved', reservationId: r._id })
         .update({ data: { status: 'onsale', reservationId: '', reservedBy: '', reservedUntil: 0, updatedAt: now } })
-      if (rel.stats && rel.stats.updated === 1) {
-        // 该会话未完结面交邀请关闭
-        try {
-          const meets = await db.collection('messages').where({ chatId: r.chatId, type: 'meet', 'meet.status': 'pending' }).get()
-          for (const m of meets.data) await db.collection('messages').doc(m._id).update({ data: { 'meet.status': 'declined' } })
-          if (meets.data.length) await db.collection('chats').doc(r.chatId).update({ data: { meetStatus: 'declined', updatedAt: now } })
-        } catch (e) {}
-      }
       // 预留置 expired 走条件更新：并发清扫/懒过期先行处理时不重复通知
       const done = await db
         .collection('reservations')
         .where({ _id: r._id, status: 'active' })
         .update({ data: { status: 'expired', closedAt: now, closedReason: '预留到期' } })
       if (done.stats && done.stats.updated === 1) {
+        // 面交卡清理不依赖本次是否亲手释放物品：懒过期先行释放但清理中断时，此处补做
+        try {
+          const meets = await db.collection('messages').where({ chatId: r.chatId, type: 'meet', 'meet.status': 'pending' }).get()
+          for (const m of meets.data) await db.collection('messages').doc(m._id).update({ data: { 'meet.status': 'declined' } })
+          if (meets.data.length) await db.collection('chats').doc(r.chatId).update({ data: { meetStatus: 'declined', updatedAt: now } })
+        } catch (e) {
+          summary.errors.push('meets: ' + (e.errMsg || e.message))
+        }
         await pushMsg(r.chatId, r.buyer, '预留已到期（48小时），物品重新开放')
         summary.releasedActive++
       }

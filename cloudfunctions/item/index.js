@@ -119,6 +119,30 @@ async function closePendingMeets(chatId) {
   }
 }
 
+// 通知恰一次：按 (chatId, from, text, createdAt>=since-1s) 查重——中断续跑补发漏发的通知，重试不重发
+async function pushMsgOnce(chatId, from, text, since) {
+  if (!chatId) return
+  if (since) {
+    const dup = await db.collection('messages').where({ chatId, from, text, createdAt: _.gte(since - 1000) }).count()
+    if (dup.total > 0) return
+  }
+  return pushMsg(chatId, from, text)
+}
+
+// 兜底恢复：active 预留已过锁定截止但物品已被他方释放（上次释放调用的清理阶段中断残留）。
+// 条件更新终结预留（并发详情读/sweeper 只有一家命中），补卡片、到期通知与面交卡清理
+async function recoverStaleReservation(r) {
+  const done = await db
+    .collection('reservations')
+    .where({ _id: r._id, status: 'active' })
+    .update({ data: { status: 'expired', closedAt: Date.now(), closedReason: '预留到期' } })
+  if (!(done.stats && done.stats.updated === 1)) return false
+  await updateReserveCard(r, 'expired')
+  await pushMsgOnce(r.chatId, r.buyer, '预留已到期，物品重新开放', r.lockedUntil)
+  await closePendingMeets(r.chatId)
+  return true
+}
+
 // 结束某物品的预留（lock 释放/成交/取消后调用），发系统消息并清理面交卡。
 // reservationId 给定时只终结该预留——避免释放旧锁时误伤释放后新建立的 pending 申请
 async function finishReservation(itemId, status, reason, reservationId) {
@@ -163,25 +187,8 @@ async function lazyReleaseItem(item) {
   return item
 }
 
-// E2E 身份注入钩子（回归基建，长期保留）：仅当 (a) 调用方无 openid（云函数间直调/管理直调）
-// 且 (b) event.__e2eKey 与云端 config/e2e 文档的 key 一致 且 (c) __asOpenid 带 e2e- 前缀时生效。
-// 真实小程序客户端调用恒有真实 openid，此分支永不生效；密钥只存云端 config 集合，不进代码库。
-async function resolveOpenid(event) {
-  let openid = cloud.getWXContext().OPENID
-  if (!openid && event && event.__e2eKey && event.__asOpenid) {
-    const as = String(event.__asOpenid)
-    if (/^e2e-[a-zA-Z0-9_-]{1,60}$/.test(as)) {
-      try {
-        const cfg = (await db.collection('config').doc('e2e').get()).data
-        if (cfg && cfg.key && cfg.key === String(event.__e2eKey)) openid = as
-      } catch (e) { /* config 无 e2e 文档则注入关闭 */ }
-    }
-  }
-  return openid
-}
-
 exports.main = async (event) => {
-  const OPENID = await resolveOpenid(event)
+  const { OPENID } = cloud.getWXContext()
   if (!OPENID) return fail('获取 openid 失败')
   const action = event.action
 
@@ -315,6 +322,16 @@ exports.main = async (event) => {
       } else {
         const my = await db.collection('reservations').where({ itemId, buyer: OPENID, status: _.in(['pending', 'active']) }).orderBy('createdAt', 'desc').limit(1).get()
         reserve.mine = my.data[0] || null
+        // 兜底恢复：active 已过锁定截止但物品已被他方释放（上次释放的清理阶段中断残留）→ 读路径补终结+清理
+        if (
+          reserve.mine && reserve.mine.status === 'active' &&
+          reserve.mine.lockedUntil > 0 && reserve.mine.lockedUntil < now &&
+          item.status !== 'reserved'
+        ) {
+          await recoverStaleReservation(reserve.mine)
+          reserve.mine.status = 'expired'
+          reserve.mine.closedReason = '预留到期'
+        }
       }
       // 非参与方不下发预留买家身份与截止时间
       const isParticipant = mine || (reserve.mine && reserve.mine.status === 'active')
@@ -494,11 +511,13 @@ exports.main = async (event) => {
         }
         return ok(null, '已婉拒')
       }
-      // 阶段1 锁定：已由本预留锁定则视为续跑；否则 CAS 仅当在售才锁定；并发确认 updated=0 直接失败
+      // 阶段1 锁定：已由本预留锁定则视为续跑（截止时间以商品锁定时的为准）；否则 CAS 仅当在售才锁定
       const itemDoc = (await db.collection('items').doc(r.itemId).get()).data
       let locked = false
+      let lockDeadline = now + LOCK_TTL
       if (itemDoc && itemDoc.status === 'reserved' && itemDoc.reservationId === id) {
         locked = true // 上次调用锁完商品后中断，本次续跑
+        if (itemDoc.reservedUntil > 0) lockDeadline = itemDoc.reservedUntil
       } else if (itemDoc && itemDoc.status === 'onsale') {
         const cas = await db
           .collection('items')
@@ -507,27 +526,38 @@ exports.main = async (event) => {
         locked = !!(cas.stats && cas.stats.updated === 1)
       }
       if (!locked) return fail('物品状态已变化，请刷新后重试')
-      // 阶段2 申请置 active（条件更新，只有首次流转成功才发确认通知）
+      // 阶段2 申请置 active（条件更新）；续跑时截止时间以商品锁定时的 reservedUntil 为准，不重算
       const act = await db
         .collection('reservations')
         .where({ _id: id, status: 'pending' })
-        .update({ data: { status: 'active', confirmedAt: now, lockedUntil: now + LOCK_TTL } })
+        .update({ data: { status: 'active', confirmedAt: now, lockedUntil: lockDeadline } })
       const firstRun = !!(act.stats && act.stats.updated === 1)
-      await updateReserveCard(Object.assign({}, r, { lockedUntil: now + LOCK_TTL }), 'active')
-      // 阶段3 其余 pending 申请逐条条件更新关闭（重试时不重复关、不重复通知）
-      const others = await db.collection('reservations').where({ itemId: r.itemId, status: 'pending', buyer: _.neq(r.buyer) }).get()
+      const confirmedAt = firstRun ? now : (r.confirmedAt || now)
+      await updateReserveCard(Object.assign({}, r, { lockedUntil: lockDeadline }), 'active')
+      // 阶段3 其余申请逐条处理，中断残留也可恢复：
+      // pending → 条件更新关闭；上次中断已关闭但卡片/通知未完成的（closedAt 晚于本次确认）→ 补卡片 + 按时间查重补通知
+      const others = await db.collection('reservations')
+        .where({ itemId: r.itemId, buyer: _.neq(r.buyer), status: _.in(['pending', 'closed']) })
+        .get()
       for (const o of others.data) {
-        const oc = await db
-          .collection('reservations')
-          .where({ _id: o._id, status: 'pending' })
-          .update({ data: { status: 'closed', closedAt: now, closedReason: '卖家已预留给其他买家' } })
-        if (oc.stats && oc.stats.updated === 1) {
-          await updateReserveCard(o, 'closed')
-          if (o.chatId) await pushMsg(o.chatId, o.buyer, '卖家已预留给其他买家')
+        let since
+        if (o.status === 'pending') {
+          const oc = await db
+            .collection('reservations')
+            .where({ _id: o._id, status: 'pending' })
+            .update({ data: { status: 'closed', closedAt: now, closedReason: '卖家已预留给其他买家' } })
+          if (!(oc.stats && oc.stats.updated === 1)) continue
+          since = now
+        } else {
+          if (o.closedReason !== '卖家已预留给其他买家' || !(o.closedAt >= confirmedAt - 1000)) continue
+          since = o.closedAt
         }
+        await updateReserveCard(o, 'closed')
+        if (o.chatId) await pushMsgOnce(o.chatId, o.buyer, '卖家已预留给其他买家', since)
       }
-      if (firstRun && r.chatId) await pushMsg(r.chatId, r.seller, '卖家确认预留，48 小时内有效，请在预留期内面交')
-      return ok({ lockedUntil: now + LOCK_TTL, resumed: !firstRun }, '已确认预留（48小时内有效）')
+      // 确认通知按 confirmedAt 查重：中断续跑补发漏发的，重试不重发
+      if (r.chatId) await pushMsgOnce(r.chatId, r.seller, '卖家确认预留，48 小时内有效，请在预留期内面交', confirmedAt)
+      return ok({ lockedUntil: lockDeadline, resumed: !firstRun }, '已确认预留（48小时内有效）')
     }
 
     // ---------- 预留：取消（双方均可，active 释放回在售，幂等可恢复） ----------
@@ -545,10 +575,11 @@ exports.main = async (event) => {
           .where({ _id: r.itemId, status: 'reserved', reservationId: id })
           .update({ data: { status: 'onsale', reservationId: '', reservedBy: '', reservedUntil: 0, updatedAt: now } })
         if (!rel.stats || rel.stats.updated !== 1) {
-          // CAS 未命中：若锁已归别的预留所有，拒绝；若物品已不在预留态（懒过期/清扫先行释放，
-          // 本预留记录因上次调用中断残留 active），仅终结本预留、不动物品（幂等恢复）
+          // CAS 未命中：若锁已归别的预留所有，拒绝；若物品已被他方释放（懒过期/清扫先行，
+          // 本预留记录因上次清理中断残留 active），仅终结本预留 + 补面交卡清理（幂等恢复）
           const it = (await db.collection('items').doc(r.itemId).get()).data
           if (it && it.status === 'reserved') return fail('物品状态已变化，请刷新后重试')
+          await closePendingMeets(r.chatId)
         } else {
           await closePendingMeets(r.chatId)
         }

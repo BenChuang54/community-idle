@@ -56,24 +56,8 @@ async function assertNotSelfBanned(openid) {
   }
 }
 
-// E2E 身份注入钩子（与 item 云函数同款，回归基建长期保留）：仅当调用方无 openid（云函数间直调）
-// 且 event.__e2eKey 与云端 config/e2e 密钥一致、__asOpenid 带 e2e- 前缀时生效；真实客户端调用恒有真实 openid。
-async function resolveOpenid(event) {
-  let openid = cloud.getWXContext().OPENID
-  if (!openid && event && event.__e2eKey && event.__asOpenid) {
-    const as = String(event.__asOpenid)
-    if (/^e2e-[a-zA-Z0-9_-]{1,60}$/.test(as)) {
-      try {
-        const cfg = (await db.collection('config').doc('e2e').get()).data
-        if (cfg && cfg.key && cfg.key === String(event.__e2eKey)) openid = as
-      } catch (e) { /* config 无 e2e 文档则注入关闭 */ }
-    }
-  }
-  return openid
-}
-
 exports.main = async (event) => {
-  const OPENID = await resolveOpenid(event)
+  const { OPENID } = cloud.getWXContext()
   if (!OPENID) return fail('获取 openid 失败')
   const action = event.action
 

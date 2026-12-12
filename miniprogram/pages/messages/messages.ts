@@ -10,18 +10,24 @@ Page({
     error: false,
   },
 
+  // 首次进入带 loading 视图；返回/切回时静默刷新（stale-while-revalidate），旧列表先渲染
+  loaded: false,
+
   onShow() {
-    void this.fetch()
+    const first = !this.loaded
+    this.loaded = true
+    void this.fetch(!first)
   },
 
   onPullDownRefresh() {
     void this.fetch().then(() => wx.stopPullDownRefresh())
   },
 
-  async fetch() {
+  async fetch(silent = false) {
     try {
       const res = await chatList()
       if (!res.ok) {
+        if (silent) return
         this.setData({ loading: false, error: true })
         return
       }
@@ -30,8 +36,15 @@ Page({
       )
       this.setData({ chats, loading: false, error: false })
     } catch (err) {
+      if (silent) return
       this.setData({ loading: false, error: true })
     }
+  },
+
+  onRetry() {
+    // 错误态重试：恢复 loading 视图后按首次进入口径重拉
+    this.setData({ error: false, loading: true })
+    void this.fetch(false)
   },
 
   onChatTap(e: WechatMiniprogram.TouchEvent) {

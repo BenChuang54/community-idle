@@ -5,7 +5,7 @@
     <view class="sk sk-cell"></view>
   </view>
 
-  <empty wx:elif="{{error}}" icon="📡" text="加载失败" btnText="重试" bind:btn="fetch" />
+  <empty wx:elif="{{error}}" icon="📡" text="加载失败" btnText="重试" bind:btn="onRetry" />
 
   <empty wx:elif="{{chats.length === 0}}" icon="💬" text="还没有私信" btnText="去逛逛" bind:btn="goHome" />
 

@@ -28,7 +28,9 @@ Page({
     // 从发布/详情返回时刷新（新发布 / 卖出状态变化）
     if (this.returnedRefresh) {
       this.returnedRefresh = false
-      this.reload()
+      // 静默刷新（stale-while-revalidate）：旧列表先渲染不清屏，数据回来后原位替换；失败保留旧数据
+      this.page = 1
+      void this.fetch(true, true)
     }
   },
 
@@ -43,8 +45,9 @@ Page({
     void this.fetch(true)
   },
 
-  async fetch(first: boolean) {
+  async fetch(first: boolean, silent = false) {
     if (this.data.loading) return
+    // 静默模式同样占住 loading 锁，挡住静默刷新期间的触底并发请求
     this.setData({ loading: true })
     try {
       const res = await listItems({
@@ -53,6 +56,11 @@ Page({
         page: this.page,
       })
       if (!res.ok) {
+        if (silent) {
+          // 静默失败：保留旧列表，仅释放 loading 锁
+          this.setData({ loading: false })
+          return
+        }
         this.setData({ error: res.msg, skeleton: false, loading: false })
         return
       }
@@ -74,6 +82,11 @@ Page({
         footerText: res.data.hasMore ? '' : items.length > 0 ? '没有更多了' : '',
       })
     } catch (err) {
+      if (silent) {
+        // 静默失败：保留旧列表，仅释放 loading 锁
+        this.setData({ loading: false })
+        return
+      }
       this.setData({ error: String(err), skeleton: false, loading: false })
     }
   },

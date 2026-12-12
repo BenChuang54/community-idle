@@ -73,12 +73,12 @@ Page({
       const arrived = res.data.messages
       // 并发去重：3s 轮询与发送后的 refresh 可能同时拿着同一 lastAt 拉到同一批新消息，
       // 直接 concat 会重复渲染同一条气泡
-      const seen = new Set(this.data.msgs.map((m) => m._id))
+      const seen = new Set(this.data.msgs.map((m: IMessage) => m._id))
       const fresh = first ? arrived : arrived.filter((m) => !seen.has(m._id))
       const list = first ? arrived : this.data.msgs.concat(fresh)
       // 时间分隔：与上一条间隔 >5min 才显示
       let prev = 0
-      const msgs = list.map((m) => {
+      const msgs = list.map((m: IMessage) => {
         const showTime = !prev || m.createdAt - prev > TIME_GAP_MS
         prev = m.createdAt
         return Object.assign({}, m, {
@@ -248,7 +248,7 @@ Page({
         // 不 patch 卡片会一直停在待确认（按钮仍可点）
         const status: 'confirmed' | 'declined' = accept ? 'confirmed' : 'declined'
         const patch: WechatMiniprogram.IAnyObject = {
-          msgs: this.data.msgs.map((m) =>
+          msgs: this.data.msgs.map((m: IMessage) =>
             m._id === msgId ? Object.assign({}, m, { meet: Object.assign({}, m.meet, { status }) }) : m
           ),
         }

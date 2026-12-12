@@ -159,7 +159,15 @@
   gap: var(--sp-2);
   margin-top: var(--sp-2);
 }
-/* 输入区 */
+/* 面交下线后的历史卡状态文本 */
+.meet-status.offline {
+  background: var(--bg-inset);
+  color: var(--text-3);
+  border-radius: var(--radius-sm);
+  padding: 12rpx 16rpx;
+  font-size: 22rpx;
+}
+/* 输入区（面交入口已下线：快捷 + 输入 + 拍照 + 发送） */
 .input-area {
   background: var(--bg-card);
   border-top: 1rpx solid var(--line);
@@ -169,89 +177,95 @@
   display: flex;
   align-items: center;
   padding: var(--sp-2) var(--sp-3);
-  gap: var(--sp-1);
+  gap: 16rpx;
 }
-.tool {
-  font-size: 24rpx;
-  color: var(--text-2);
+/* 圆形工具按钮：快捷 / 拍照，视觉统一 72rpx 圆 */
+.tool-btn {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
   background: var(--bg-inset);
-  border-radius: var(--radius-sm);
-  padding: 12rpx 16rpx;
+  color: var(--text-2);
 }
-.tool.on {
-  color: var(--brand);
+.tool-btn.on {
   background: var(--brand-light);
 }
+.tool-btn.busy {
+  opacity: 0.6;
+}
+.tool-hp {
+  opacity: 0.7;
+}
+/* 胶囊输入框：聚焦高亮描边 */
 .ipt-msg {
   flex: 1;
   min-width: 0;
   height: 72rpx;
   background: var(--bg-inset);
-  border-radius: var(--radius-sm);
-  padding: 0 var(--sp-2);
+  border-radius: 999rpx;
+  padding: 0 28rpx;
   font-size: 28rpx;
+  border: 2rpx solid transparent;
 }
-.send-btn {
+.ipt-msg.focused {
+  background: var(--bg-card);
+  border-color: var(--brand);
+}
+.ipt-ph {
+  color: var(--text-3);
+}
+/* 发送：品牌色胶囊，禁用淡灰 */
+.send-pill {
   height: 72rpx;
   line-height: 72rpx;
-  padding: 0 var(--sp-3);
+  padding: 0 32rpx;
   font-size: 28rpx;
-  /* 微信 button 默认 width:184px 优先级高于 class，须 !important 压制（同 .btn-mini 约定）；
-     否则发送按钮固定 184px、输入框被挤到 ~42px */
-  width: auto !important;
+  border-radius: 999rpx;
+  background: var(--brand);
+  color: #ffffff;
+  width: auto !important; /* 微信 button 默认 width:184px 须 !important 压制（同 .send-btn 约定） */
   flex: none;
+  margin: 0;
+}
+.send-pill.off {
+  background: var(--bg-inset);
+  color: var(--text-3);
+}
+.send-hp {
+  opacity: 0.85;
 }
 .panel {
   border-top: 1rpx solid var(--line);
   padding: var(--sp-3);
 }
-.quick-item {
-  padding: var(--sp-2);
-  font-size: 28rpx;
-  color: var(--text-1);
-  border-radius: var(--radius-sm);
-  background: var(--bg-inset);
-  margin-bottom: var(--sp-1);
-}
-.meet-form-row {
-  display: flex;
-  align-items: center;
-  margin-bottom: var(--sp-2);
-}
-.meet-form-k {
-  width: 80rpx;
-  font-size: 26rpx;
-  color: var(--text-2);
-}
-.ipt-meet {
-  flex: 1;
-  height: 72rpx;
-  background: var(--bg-inset);
-  border-radius: var(--radius-sm);
-  padding: 0 var(--sp-2);
-  font-size: 28rpx;
-  display: flex;
-  align-items: center;
-  color: var(--text-1);
-}
-.ipt-meet.ph {
-  color: var(--text-3);
-}
-.meet-picker {
-  flex: 1;
-  min-width: 0;
-}
-.meet-picker + .meet-picker {
-  margin-left: var(--sp-1);
-}
-.meet-send {
-  margin-top: var(--sp-1);
-}
-.meet-safe {
-  margin-top: var(--sp-2);
-  text-align: center;
+.panel-title {
   font-size: 22rpx;
   color: var(--text-3);
+  margin-bottom: var(--sp-2);
+}
+/* 快捷语两列宫格，点按即填入 */
+.quick-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+.quick-chip {
+  width: calc(50% - 8rpx);
+  box-sizing: border-box;
+  padding: 20rpx 24rpx;
+  font-size: 26rpx;
+  color: var(--text-1);
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  word-break: break-all;
+}
+.quick-hp {
+  background: var(--brand-light);
 }
 
 /* ---------- 对方被封禁提示条（§5 状态表） ---------- */

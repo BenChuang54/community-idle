@@ -54,20 +54,16 @@
           </view>
         </view>
 
-        <!-- 面交卡片（440rpx，§4.4：头部弱化 + 📍🕐📝 内容行 + 状态区） -->
+        <!-- 面交卡片（历史数据，功能已下线：仅展示，无操作入口） -->
         <view wx:if="{{item.type === 'meet'}}" class="msg-row {{item.mine ? 'mine' : ''}}">
           <view class="meet-card">
-            <view class="meet-head">🤝 面交邀请</view>
+            <view class="meet-head">🤝 面交邀请（已下线）</view>
             <view class="meet-line"><text class="meet-v">📍 {{item.meet.place}}</text></view>
             <view class="meet-line"><text class="meet-v">🕐 {{item.meet.time}}</text></view>
             <view wx:if="{{item.meet.note}}" class="meet-line"><text class="meet-v">📝 {{item.meet.note}}</text></view>
             <view class="meet-status confirmed" wx:if="{{item.meet.status === 'confirmed'}}">✅ 已约定：{{item.meet.time}} · {{item.meet.place}}</view>
-            <view class="meet-status declined" wx:elif="{{item.meet.status === 'declined'}}">已婉拒，可重新发起</view>
-            <view wx:elif="{{item.mine}}" class="meet-status pending">等待对方确认</view>
-            <view wx:else class="meet-actions">
-              <button class="btn-mini m-plain" data-id="{{item._id}}" data-accept="0" catchtap="onMeetRespond">婉拒</button>
-              <button class="btn-mini m-primary" data-id="{{item._id}}" data-accept="1" catchtap="onMeetRespond">接受邀请</button>
-            </view>
+            <view class="meet-status declined" wx:elif="{{item.meet.status === 'declined'}}">已婉拒</view>
+            <view wx:else class="meet-status offline">面交邀请功能已下线，如需约定请直接发消息沟通</view>
           </view>
         </view>
 
@@ -99,62 +95,38 @@
     </view>
   </scroll-view>
 
-  <!-- 输入区 -->
+  <!-- 输入区（面交入口已下线：快捷 + 输入 + 拍照 + 发送） -->
   <view class="input-area">
     <view class="input-row">
-      <view class="tool {{panel === 'quick' ? 'on' : ''}}" bindtap="onQuickOpen">快捷</view>
+      <view class="tool-btn {{panel === 'quick' ? 'on' : ''}}" hover-class="tool-hp" bindtap="onQuickOpen">💬</view>
       <input
-        class="ipt-msg"
+        class="ipt-msg {{inputFocused ? 'focused' : ''}}"
         value="{{input}}"
         placeholder="说点什么…"
+        placeholder-class="ipt-ph"
         confirm-type="send"
+        confirm-hold
         bindinput="onInput"
+        bindfocus="onInputFocus"
+        bindblur="onInputBlur"
         bindconfirm="onSendText"
       />
-      <view class="tool {{panel === 'meet' ? 'on' : ''}}" bindtap="onMeetOpen">🤝 面交</view>
-      <view class="tool" bindtap="onPickImage">📷</view>
-      <button class="btn primary send-btn {{sending ? 'btn-disabled' : ''}}" disabled="{{sending || !input}}" bindtap="onSendText">发送</button>
+      <view class="tool-btn {{uploading ? 'busy' : ''}}" hover-class="tool-hp" bindtap="onPickImage">{{uploading ? '⏳' : '📷'}}</view>
+      <button class="send-pill {{sending || !input ? 'off' : ''}}" hover-class="send-hp" disabled="{{sending || !input}}" bindtap="onSendText">发送</button>
     </view>
 
     <!-- 快捷语面板 -->
     <view wx:if="{{panel === 'quick'}}" class="panel">
-      <view
-        wx:for="{{QUICK_REPLIES}}"
-        wx:key="*this"
-        class="quick-item"
-        data-text="{{item}}"
-        bindtap="onQuickPick"
-      >{{item}}</view>
-    </view>
-
-    <!-- 面交面板（§4.4 发起入口：预设地点 picker + 日期/时间 picker + 备注） -->
-    <view wx:if="{{panel === 'meet'}}" class="panel">
-      <view class="meet-form">
-        <view class="meet-form-row">
-          <text class="meet-form-k">地点</text>
-          <picker class="meet-picker" mode="selector" range="{{MEET_PLACES}}" bindchange="onMeetPlacePick">
-            <view class="ipt-meet {{meetPlace ? '' : 'ph'}}">{{meetPlace || '选择常见地点'}}</view>
-          </picker>
-        </view>
-        <view class="meet-form-row" wx:if="{{meetPlaceCustom}}">
-          <text class="meet-form-k"></text>
-          <input class="ipt-meet" value="{{meetPlace}}" maxlength="30" placeholder="输入自定义地点" bindinput="onMeetPlace" />
-        </view>
-        <view class="meet-form-row">
-          <text class="meet-form-k">时间</text>
-          <picker class="meet-picker" mode="date" value="{{meetDate}}" bindchange="onMeetDate">
-            <view class="ipt-meet {{meetDate ? '' : 'ph'}}">{{meetDate || '选日期'}}</view>
-          </picker>
-          <picker class="meet-picker" mode="time" value="{{meetTimeHM}}" bindchange="onMeetTimePick">
-            <view class="ipt-meet {{meetTimeHM ? '' : 'ph'}}">{{meetTimeHM || '选时间'}}</view>
-          </picker>
-        </view>
-        <view class="meet-form-row">
-          <text class="meet-form-k">备注</text>
-          <input class="ipt-meet" value="{{meetNote}}" maxlength="50" placeholder="选填，如：物品较重请带小推车" bindinput="onMeetNote" />
-        </view>
-        <button class="btn primary meet-send" hover-class="hp" bindtap="onMeetSend">发送面交邀请</button>
-        <view class="meet-safe">📍 当面查验再付款，谨防诈骗</view>
+      <view class="panel-title">快捷语，点一下直接填入</view>
+      <view class="quick-grid">
+        <view
+          wx:for="{{QUICK_REPLIES}}"
+          wx:key="*this"
+          class="quick-chip"
+          hover-class="quick-hp"
+          data-text="{{item}}"
+          bindtap="onQuickPick"
+        >{{item}}</view>
       </view>
     </view>
   </view>

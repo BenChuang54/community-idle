@@ -1,20 +1,17 @@
 // pages/chat/index.ts — 聊天页（TONG-54 §4.4）
-// 摘要条 sticky + 气泡(文本/图片) + 时间分隔(>5min) + 面交卡片 + 输入区/快捷面板 + 3 秒轮询
+// 摘要条 sticky + 气泡(文本/图片/历史面交卡只读) + 时间分隔(>5min) + 输入区/快捷面板 + 3 秒轮询
 // 云开发个人版实时连接数仅 10，实时性用轮询兜底（issue 拍板）
+// 面交邀请入口已下线（CTO 2026-12-12）：历史 meet 卡保留只读展示，数据不清删
 import {
   fetchMsgs,
   markRead,
   sendText,
   sendImageMsg,
-  meetInvite,
-  meetRespond,
   uploadChatImage,
 } from '../../services/chat'
 import { fmtChatTime } from '../../utils/time'
 
 const QUICK_REPLIES = ['还在吗？我想看看这个', '可以便宜一点吗？', '什么时候方便面交？', '好的，我考虑一下']
-// §4.4 面交地点预设（选 > 输，官方指南减少输入原则）；末项「自定义」切自由输入
-const MEET_PLACES = ['小区南门岗亭', '小区北门', '快递柜', '中心花园', '物业前台', '自定义']
 const POLL_MS = 3000
 const TIME_GAP_MS = 5 * 60e3
 
@@ -24,16 +21,10 @@ Page({
     chat: null as IChat | null,
     msgs: [] as IMessage[],
     input: '',
+    inputFocused: false,
     sending: false,
     uploading: false,
-    panel: '' as '' | 'quick' | 'meet',
-    meetPlace: '',
-    meetTime: '',
-    meetNote: '',
-    meetDate: '',
-    meetTimeHM: '',
-    meetPlaceCustom: false,
-    MEET_PLACES,
+    panel: '' as '' | 'quick',
     peerAvatar: '',
     myAvatar: '',
     scrollInto: '',
@@ -180,89 +171,14 @@ Page({
   onQuickOpen() {
     this.setData({ panel: this.data.panel === 'quick' ? '' : 'quick' })
   },
-  onMeetOpen() {
-    this.setData({ panel: this.data.panel === 'meet' ? '' : 'meet' })
-  },
   onQuickPick(e: WechatMiniprogram.TouchEvent) {
     const text = e.currentTarget.dataset.text as string
     this.setData({ input: text, panel: '' })
   },
-  onMeetPlace(e: WechatMiniprogram.Input) {
-    this.setData({ meetPlace: e.detail.value })
+  onInputFocus() {
+    this.setData({ inputFocused: true, panel: '' })
   },
-  // §4.4 发起入口：地点 picker（预设 5 项 + 自定义）；选「自定义」切自由输入行
-  onMeetPlacePick(e: WechatMiniprogram.PickerChange) {
-    const label = MEET_PLACES[Number(e.detail.value)]
-    if (label === MEET_PLACES[MEET_PLACES.length - 1]) {
-      this.setData({ meetPlaceCustom: true, meetPlace: '' })
-    } else {
-      this.setData({ meetPlaceCustom: false, meetPlace: label })
-    }
-  },
-  onMeetDate(e: WechatMiniprogram.PickerChange) {
-    this.setData({ meetDate: String(e.detail.value) })
-    this.syncMeetTime()
-  },
-  onMeetTimePick(e: WechatMiniprogram.PickerChange) {
-    this.setData({ meetTimeHM: String(e.detail.value) })
-    this.syncMeetTime()
-  },
-  // 日期+时间两个原生 picker 组合成 meetTime；E2E 直接 setData({meetTime}) 的契约不变
-  syncMeetTime() {
-    const d = this.data.meetDate
-    const hm = this.data.meetTimeHM
-    this.setData({ meetTime: d && hm ? `${d} ${hm}` : d || hm })
-  },
-  onMeetNote(e: WechatMiniprogram.Input) {
-    this.setData({ meetNote: e.detail.value })
-  },
-
-  async onMeetSend() {
-    const place = this.data.meetPlace.trim()
-    const time = this.data.meetTime.trim()
-    if (!place || !time) {
-      wx.showToast({ title: '请填写地点和时间', icon: 'none' })
-      return
-    }
-    try {
-      const res = await meetInvite(this.data.chatId, place, time, this.data.meetNote.trim())
-      if (res.ok) {
-        this.setData({ panel: '', meetPlace: '', meetTime: '', meetNote: '', meetDate: '', meetTimeHM: '', meetPlaceCustom: false })
-        await this.refresh(false)
-      } else {
-        wx.showToast({ title: res.msg, icon: 'none' })
-      }
-    } catch (err) {
-      wx.showToast({ title: '发送失败', icon: 'none' })
-    }
-  },
-
-  // ---------- 面交响应 ----------
-  async onMeetRespond(e: WechatMiniprogram.TouchEvent) {
-    const msgId = e.currentTarget.dataset.id as string
-    const accept = e.currentTarget.dataset.accept === '1'
-    try {
-      const res = await meetRespond(this.data.chatId, msgId, accept)
-      if (res.ok) {
-        // 本地即时回写：轮询是增量拉取（after=lastAt），旧消息的状态更新拉不到，
-        // 不 patch 卡片会一直停在待确认（按钮仍可点）
-        const status: 'confirmed' | 'declined' = accept ? 'confirmed' : 'declined'
-        const patch: WechatMiniprogram.IAnyObject = {
-          msgs: this.data.msgs.map((m: IMessage) =>
-            m._id === msgId ? Object.assign({}, m, { meet: Object.assign({}, m.meet, { status }) }) : m
-          ),
-        }
-        if (this.data.chat) {
-          patch.chat = Object.assign({}, this.data.chat, { meetStatus: status })
-        }
-        this.setData(patch)
-        wx.showToast({ title: accept ? '已确认面交' : '已婉拒', icon: 'none' })
-        await this.refresh(false)
-      } else {
-        wx.showModal({ title: '操作失败', content: res.msg, showCancel: false })
-      }
-    } catch (err) {
-      wx.showToast({ title: '操作失败', icon: 'none' })
-    }
+  onInputBlur() {
+    this.setData({ inputFocused: false })
   },
 })

@@ -16,9 +16,17 @@ async function pushMsg(chatId, from, text) {
   } catch (e) {}
 }
 
-exports.main = async () => {
+exports.main = async (event) => {
   const now = Date.now()
   const summary = { expiredPending: 0, releasedActive: 0, errors: [] }
+
+  // 心跳：记录执行来源（Timer=定时触发器触发 / direct=手动直调），供触发器挂载验证用
+  const source = event && event.Type === 'Timer' ? 'timer:' + (event.TriggerName || '?') : 'direct'
+  try {
+    await db.collection('config').doc('sweeperHeartbeat').update({ data: { lastRun: now, source, updatedAt: now } })
+  } catch (e) {
+    try { await db.collection('config').add({ data: { _id: 'sweeperHeartbeat', lastRun: now, source, updatedAt: now } }) } catch (e2) {}
+  }
 
   // 1) pending 超时 → expired（未锁定，无需动 items）
   try {
@@ -32,14 +40,14 @@ exports.main = async () => {
     summary.errors.push('pending: ' + (e.errMsg || e.message))
   }
 
-  // 2) active 超时 → 释放物品（CAS 防并发）+ 关闭面交卡 + 通知
+  // 2) active 超时 → 释放物品（CAS 绑定预留 ID 防并发/防误伤新预留）+ 关闭面交卡 + 通知
   try {
     const act = await db.collection('reservations').where({ status: 'active', lockedUntil: _.lt(now) }).limit(100).get()
     for (const r of act.data) {
       const rel = await db
         .collection('items')
-        .where({ _id: r.itemId, status: 'reserved', reservedBy: r.buyer })
-        .update({ data: { status: 'onsale', reservedBy: '', reservedUntil: 0, updatedAt: now } })
+        .where({ _id: r.itemId, status: 'reserved', reservationId: r._id })
+        .update({ data: { status: 'onsale', reservationId: '', reservedBy: '', reservedUntil: 0, updatedAt: now } })
       if (rel.stats && rel.stats.updated === 1) {
         // 该会话未完结面交邀请关闭
         try {
@@ -48,9 +56,15 @@ exports.main = async () => {
           if (meets.data.length) await db.collection('chats').doc(r.chatId).update({ data: { meetStatus: 'declined', updatedAt: now } })
         } catch (e) {}
       }
-      await db.collection('reservations').doc(r._id).update({ data: { status: 'expired', closedAt: now, closedReason: '预留到期' } })
-      await pushMsg(r.chatId, r.buyer, '预留已到期（48小时），物品重新开放')
-      summary.releasedActive++
+      // 预留置 expired 走条件更新：并发清扫/懒过期先行处理时不重复通知
+      const done = await db
+        .collection('reservations')
+        .where({ _id: r._id, status: 'active' })
+        .update({ data: { status: 'expired', closedAt: now, closedReason: '预留到期' } })
+      if (done.stats && done.stats.updated === 1) {
+        await pushMsg(r.chatId, r.buyer, '预留已到期（48小时），物品重新开放')
+        summary.releasedActive++
+      }
     }
   } catch (e) {
     summary.errors.push('active: ' + (e.errMsg || e.message))

@@ -196,6 +196,9 @@
   line-height: 72rpx;
   padding: 0 var(--sp-3);
   font-size: 28rpx;
+  /* 覆盖 .btn 的 width:100%，否则发送按钮以整行为基准参与 flex 收缩、挤占输入框宽度 */
+  width: auto;
+  flex: none;
 }
 .panel {
   border-top: 1rpx solid var(--line);

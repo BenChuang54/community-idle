@@ -163,7 +163,7 @@ exports.main = async (event) => {
       const peerState = await fetchPeerProfile(other)
       if (peerState.banned) return fail('对方账号已被封禁，无法继续对话')
       await db.collection('messages').add({
-        data: { chatId, from: OPENID, type: 'text', text, imageFileID: '', meet: null, createdAt: now },
+        data: { chatId, from: OPENID, type: 'text', text, imageFileID: '', createdAt: now },
       })
       await db.collection('chats').doc(chatId).update({
         data: {
@@ -188,7 +188,7 @@ exports.main = async (event) => {
       const peerState = await fetchPeerProfile(other)
       if (peerState.banned) return fail('对方账号已被封禁，无法继续对话')
       await db.collection('messages').add({
-        data: { chatId, from: OPENID, type: 'image', text: '[图片]', imageFileID: fileID, meet: null, createdAt: now },
+        data: { chatId, from: OPENID, type: 'image', text: '[图片]', imageFileID: fileID, createdAt: now },
       })
       await db.collection('chats').doc(chatId).update({
         data: {

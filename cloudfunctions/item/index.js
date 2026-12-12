@@ -86,7 +86,7 @@ async function ensureChat(itemId, item, buyerOpenid) {
 async function pushMsg(chatId, from, text, extra) {
   const now = Date.now()
   const data = Object.assign(
-    { chatId, from, type: 'text', text, imageFileID: '', meet: null, createdAt: now },
+    { chatId, from, type: 'text', text, imageFileID: '', createdAt: now },
     extra || {}
   )
   const add = await db.collection('messages').add({ data })
@@ -126,7 +126,7 @@ async function pushMsgOnce(chatId, from, text, since) {
   if (!msg) {
     try {
       const now = Date.now()
-      await db.collection('messages').add({ data: { _id: msgId, chatId, from, type: 'text', text, imageFileID: '', meet: null, createdAt: now } })
+      await db.collection('messages').add({ data: { _id: msgId, chatId, from, type: 'text', text, imageFileID: '', createdAt: now } })
       msg = { chatId, from, type: 'text', text, createdAt: now }
     } catch (e) {
       msg = await findMsg()

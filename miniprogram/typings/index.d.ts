@@ -88,9 +88,8 @@ interface IChat {
   buyer: IPeer
   seller: IPeer
   participants: string[] // [buyerOpenid, sellerOpenid]
-  lastMsg: { type: 'text' | 'image' | 'meet' | 'reserve'; text: string; at: number }
+  lastMsg: { type: 'text' | 'image' | 'reserve'; text: string; at: number }
   unread: { [openid: string]: number }
-  meetStatus: 'none' | 'pending' | 'confirmed' | 'declined'
   createdAt: number
   updatedAt: number
   /** 客户端展示辅助 */
@@ -111,15 +110,9 @@ interface IMessage {
   _id: string
   chatId: string
   from: string
-  type: 'text' | 'image' | 'meet' | 'reserve'
+  type: 'text' | 'image' | 'reserve'
   text: string
   imageFileID: string
-  meet: {
-    place: string
-    time: string // 展示文本，如「周六 15:00」或「12-14 15:00」
-    note: string
-    status: 'pending' | 'confirmed' | 'declined'
-  }
   reserve?: {
     reservationId: string
     status: 'pending' | 'active' | 'withdrawn' | 'rejected' | 'closed' | 'cancelled' | 'expired' | 'done'

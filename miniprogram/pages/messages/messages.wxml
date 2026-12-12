@@ -27,15 +27,12 @@
           <view class="name-wrap">
             <text class="peer-name">{{item.peer.nickname || '小区邻居'}}</text>
             <!-- §4.5 面交已约定的会话：昵称旁「🤝」小标记 -->
-            <text wx:if="{{item.meetStatus === 'confirmed'}}" class="meet-flag">🤝</text>
           </view>
           <text class="time">{{item.timeText}}</text>
         </view>
         <view class="row2">
           <text class="last">{{item.lastText}}</text>
           <view class="flags">
-            <view wx:if="{{item.meetStatus === 'confirmed'}}" class="flag chip">已约面交</view>
-            <view wx:elif="{{item.meetStatus === 'pending'}}" class="flag chip pending">待确认面交</view>
           </view>
         </view>
       </view>

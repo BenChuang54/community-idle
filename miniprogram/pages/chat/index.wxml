@@ -31,11 +31,11 @@
         </view>
       </view>
       <block wx:for="{{msgs}}" wx:key="_id">
-        <!-- 时间分隔（>5min） -->
+        <!-- 时间分隔（>5min；与消息类型链解耦——曾因 wx:elif 挂链导致每组首条消息不渲染） -->
         <view wx:if="{{item.showTime}}" class="time-divider">{{item.timeText}}</view>
 
         <!-- 预留卡片（M2 补项：状态随服务端流转同步） -->
-        <view wx:elif="{{item.type === 'reserve'}}" class="msg-row {{item.mine ? 'mine' : ''}}">
+        <view wx:if="{{item.type === 'reserve'}}" class="msg-row {{item.mine ? 'mine' : ''}}">
           <view class="reserve-card">
             <view class="reserve-head">📦 预留申请</view>
             <view class="reserve-msg-line">{{item.text}}</view>

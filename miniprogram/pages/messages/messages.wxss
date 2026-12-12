@@ -91,10 +91,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.meet-flag {
-  margin-left: 8rpx;
-  flex-shrink: 0;
-}
 .time {
   font-size: 20rpx;
   color: var(--text-3);

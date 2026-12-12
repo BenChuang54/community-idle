@@ -31,14 +31,6 @@ export function sendImageMsg(chatId: string, fileID: string): Promise<ICloudResu
   return callCloud('chat', { action: 'sendImage', chatId, fileID })
 }
 
-export function meetInvite(chatId: string, place: string, time: string, note: string): Promise<ICloudResult<{ at: number }>> {
-  return callCloud('chat', { action: 'meetInvite', chatId, place, time, note })
-}
-
-export function meetRespond(chatId: string, msgId: string, accept: boolean): Promise<ICloudResult<{ status: string }>> {
-  return callCloud('chat', { action: 'meetRespond', chatId, msgId, accept })
-}
-
 /** 上传聊天图片到云存储 chats/ 目录，返回 fileID */
 export function uploadChatImage(filePath: string, openid: string): Promise<string> {
   const ext = filePath.split('.').pop() || 'jpg'

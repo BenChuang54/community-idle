@@ -1,6 +1,6 @@
 // cloudfunctions/reserveSweeper/index.js — 预留定时清扫（M2 补项）
 // 主动过期兜底：pending 超过 24h → expired；active 超过 48h（lockedUntil）→ 释放物品回在售；
-// expired 但清理中断（无 cleanupDone 标记）→ 补卡片/面交卡/通知。三段均可重复执行（幂等）。
+// expired 但清理中断（无 cleanupDone 标记）→ 补卡片/通知。三段均可重复执行（幂等）。
 // 正确性不依赖本函数：item 云函数 list/detail/apply 均有懒过期校验与读路径恢复，本函数只负责主动及时释放+通知。
 const cloud = require('wx-server-sdk')
 
@@ -40,16 +40,11 @@ async function pushMsgOnce(chatId, from, text, since) {
   }
 }
 
-// 过期预留清理（幂等，可重复执行）：补卡片状态、关闭面交卡、补通知（恰一次）、打 cleanupDone 标记
+// 过期预留清理（幂等，可重复执行）：补卡片状态、补通知（恰一次）、打 cleanupDone 标记
 async function cleanupExpiredReservation(r, now) {
   if (r.cardMsgId) {
     try { await db.collection('messages').doc(r.cardMsgId).update({ data: { ['reserve.status']: 'expired', ['reserve.lockedUntil']: r.lockedUntil || 0 } }) } catch (e) {}
   }
-  try {
-    const meets = await db.collection('messages').where({ chatId: r.chatId, type: 'meet', 'meet.status': 'pending' }).get()
-    for (const m of meets.data) await db.collection('messages').doc(m._id).update({ data: { 'meet.status': 'declined' } })
-    if (meets.data.length) await db.collection('chats').doc(r.chatId).update({ data: { meetStatus: 'declined', updatedAt: now } })
-  } catch (e) {}
   // 去重锚点与 item 恢复路径一致（均用 lockedUntil）——同一到期事件两条路径命中同一坑位，恰一次
   await pushMsgOnce(r.chatId, r.buyer, EXPIRED_TEXT, r.lockedUntil)
   await db.collection('reservations').doc(r._id).update({ data: { cleanupDone: true } })
@@ -118,7 +113,7 @@ exports.main = async (event) => {
     summary.errors.push('active: ' + (e.errMsg || e.message))
   }
 
-  // 3) expired 但清理未完成（上次中断残留）→ 补卡片/面交卡/通知（重复执行幂等：通知同文同源）
+  // 3) expired 但清理未完成（上次中断残留）→ 补卡片/通知（重复执行幂等：通知同文同源）
   try {
     const stale = await db.collection('reservations')
       .where({ status: 'expired', lockedUntil: _.lt(now), cleanupDone: _.neq(true) })

@@ -43,26 +43,30 @@
         <view class="hint-line">📍 面交优先 · 请当面验货</view>
       </view>
 
-      <!-- 预留交易状态（M2 补项：申请 24h / 锁定 48h） -->
+      <!-- 预留交易状态卡（M2 补项：状态徽标 + 截止高亮 + 操作；申请 24h / 锁定 48h） -->
       <view class="card reserve-card" wx:if="{{myReservation || item.status === 'reserved'}}">
         <view class="sec-label">预留状态</view>
         <!-- 买家：申请待确认 -->
         <block wx:if="{{myReservation && myReservation.status === 'pending'}}">
-          <view class="reserve-line">⏳ 已提交预留申请，{{applyDeadlineText}} 前卖家未确认则自动失效</view>
+          <view class="reserve-badge rb-pending">⏳ 申请待确认</view>
+          <view class="reserve-line">{{applyDeadlineText}} 前卖家未确认则自动失效，可随时撤回</view>
           <view class="reserve-actions">
             <button class="btn-mini m-plain" bindtap="onReserveWithdraw">撤回申请</button>
           </view>
         </block>
         <!-- 买家：已被预留（自己锁定成功） -->
         <block wx:elif="{{myReservation && myReservation.status === 'active'}}">
-          <view class="reserve-line ok">✅ 已为你预留，{{reservedUntilText}} 前有效。请在聊天里约时间地点，当面验货付款</view>
+          <view class="reserve-badge rb-active">✅ 已为你预留</view>
+          <view class="reserve-deadline">{{reservedUntilText}} 前有效 · 当面验货付款</view>
+          <view class="reserve-line">请在下方聊天里与对方沟通面交时间和地点</view>
           <view class="reserve-actions">
             <button class="btn-mini m-danger-outline" bindtap="onReserveCancel">取消预留</button>
           </view>
         </block>
         <!-- 双方可见：物品被预留（含卖家视角） -->
         <block wx:elif="{{item.status === 'reserved'}}">
-          <view class="reserve-line">🔒 该物品已预留{{reservedUntilText ? '，' + reservedUntilText + ' 前有效' : ''}}，暂不接受新申请</view>
+          <view class="reserve-badge rb-locked">🔒 已被预留</view>
+          <view class="reserve-deadline">{{reservedUntilText ? reservedUntilText + ' 前有效 · ' : ''}}暂不接受新申请</view>
           <view wx:if="{{mine}}" class="reserve-actions">
             <button class="btn-mini m-danger-outline" bindtap="onReserveCancel">取消预留</button>
           </view>
@@ -115,10 +119,12 @@
       <button
         wx:if="{{showReserveApply}}"
         class="btn secondary reserve-btn"
+        aria-label="申请预留该物品"
         bindtap="onReserveApply"
-      >预留</button>
+      >🔒 预留</button>
       <button
         class="btn primary chat-btn {{btnState === 'off' || btnState === 'sold' ? 'btn-off' : ''}}"
+        aria-label="联系卖家聊天"
         disabled="{{btnState === 'off' || btnState === 'sold'}}"
         bindtap="onChat"
       >

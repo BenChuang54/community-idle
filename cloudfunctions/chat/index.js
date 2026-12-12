@@ -1,4 +1,5 @@
-// cloudfunctions/chat/index.js — 私信域：会话列表/打开会话/消息增量拉取/发文本/发图/面交邀请与确认/已读
+// cloudfunctions/chat/index.js — 私信域：会话列表/打开会话/消息增量拉取/发文本/发图/已读
+// （面交邀请与确认接口已随功能下线移除，2026-12-12；消息文档中的 meet:null 冗余字段保留兼容旧数据）
 // 实时性：客户端 3 秒轮询 msgs(after=lastCreatedAt)，不依赖 watch（个人版实时连接数限制）
 const cloud = require('wx-server-sdk')
 
@@ -106,7 +107,6 @@ exports.main = async (event) => {
           participants: [OPENID, item.openid],
           lastMsg: { type: 'text', text: '', at: now },
           unread: {},
-          meetStatus: 'none',
           createdAt: now,
           updatedAt: now,
         },
@@ -198,63 +198,6 @@ exports.main = async (event) => {
         },
       })
       return ok({ at: now })
-    }
-
-    // ---------- 面交邀请（快捷卡片） ----------
-    if (action === 'meetInvite') {
-      const chatId = String(event.chatId || '')
-      const place = String(event.place || '').trim()
-      const time = String(event.time || '').trim()
-      const note = String(event.note || '').trim()
-      if (!place || place.length > 30) return fail('请选择或输入地点（30 字内）')
-      if (!time || time.length > 30) return fail('请选择或输入时间（30 字内）')
-      if (note.length > 50) return fail('备注最多 50 字')
-      const chat = await requireParticipant(chatId, OPENID)
-      const now = Date.now()
-      const other = (chat.participants || []).find((o) => o !== OPENID)
-      // 退回项①：自己被封禁不得再发面交邀请（与 sendText/sendImage 的自我校验对齐）
-      if (await assertNotSelfBanned(OPENID)) return fail('账号已被封禁，无法发起面交邀请，如有疑问请联系管理员')
-      await db.collection('messages').add({
-        data: {
-          chatId,
-          from: OPENID,
-          type: 'meet',
-          text: '',
-          imageFileID: '',
-          meet: { place, time, note, status: 'pending' },
-          createdAt: now,
-        },
-      })
-      await db.collection('chats').doc(chatId).update({
-        data: {
-          lastMsg: { type: 'meet', text: '约定面交：' + place + ' ' + time, at: now },
-          meetStatus: 'pending',
-          ['unread.' + other]: _.inc(1),
-          updatedAt: now,
-        },
-      })
-      return ok({ at: now })
-    }
-
-    // ---------- 面交确认 / 婉拒（仅对方可操作） ----------
-    if (action === 'meetRespond') {
-      const chatId = String(event.chatId || '')
-      const msgId = String(event.msgId || '')
-      const accept = event.accept === true
-      const chat = await requireParticipant(chatId, OPENID)
-      const msgRes = await db.collection('messages').doc(msgId).get()
-      const msg = msgRes.data
-      if (!msg || msg.chatId !== chatId || msg.type !== 'meet') return fail('面交卡片不存在')
-      if (msg.from === OPENID) return fail('只能响应对方发出的邀请')
-      if (msg.meet.status !== 'pending') return fail('该邀请已处理')
-      const status = accept ? 'confirmed' : 'declined'
-      await db.collection('messages').doc(msgId).update({
-        data: { ['meet.status']: status, updatedAt: Date.now() },
-      })
-      await db.collection('chats').doc(chatId).update({
-        data: { meetStatus: status, updatedAt: Date.now() },
-      })
-      return ok({ status }, accept ? '已确认面交' : '已婉拒')
     }
 
     return fail('未知操作: ' + action)

@@ -7,8 +7,6 @@
       <view class="summary-price" wx:if="{{!chat.itemFree}}">¥{{chat.itemPrice}}</view>
       <view class="summary-price free" wx:else>免费送</view>
     </view>
-    <view wx:if="{{chat.meetStatus === 'confirmed'}}" class="summary-meet">🤝 面交 · 已约定（历史）</view>
-    <view wx:elif="{{chat.meetStatus === 'pending'}}" class="summary-meet">🤝 面交 · 已下线（历史）</view>
   </view>
 
   <!-- 对方被封禁提示条（§5 状态表） -->
@@ -38,8 +36,8 @@
 
         <!-- 预留卡片（M2 补项：状态随服务端流转同步） -->
         <view wx:elif="{{item.type === 'reserve'}}" class="msg-row {{item.mine ? 'mine' : ''}}">
-          <view class="meet-card reserve-card-msg">
-            <view class="meet-head">📦 预留申请</view>
+          <view class="reserve-card">
+            <view class="reserve-head">📦 预留申请</view>
             <view class="reserve-msg-line">{{item.text}}</view>
             <view class="reserve-msg-status st-{{item.reserve.status}}">
               {{item.reserve.status === 'pending' ? '⏳ 等待卖家确认（24小时内有效）'
@@ -51,19 +49,6 @@
                 : item.reserve.status === 'expired' ? '预留已到期，物品重新开放'
                 : '已成交'}}
             </view>
-          </view>
-        </view>
-
-        <!-- 面交卡片（历史数据，功能已下线：仅展示，无操作入口） -->
-        <view wx:if="{{item.type === 'meet'}}" class="msg-row {{item.mine ? 'mine' : ''}}">
-          <view class="meet-card">
-            <view class="meet-head">🤝 面交邀请（已下线）</view>
-            <view class="meet-line"><text class="meet-v">📍 {{item.meet.place}}</text></view>
-            <view class="meet-line"><text class="meet-v">🕐 {{item.meet.time}}</text></view>
-            <view wx:if="{{item.meet.note}}" class="meet-line"><text class="meet-v">📝 {{item.meet.note}}</text></view>
-            <view class="meet-status confirmed" wx:if="{{item.meet.status === 'confirmed'}}">✅ 已约定：{{item.meet.time}} · {{item.meet.place}}</view>
-            <view class="meet-status declined" wx:elif="{{item.meet.status === 'declined'}}">已婉拒</view>
-            <view wx:else class="meet-status offline">面交邀请功能已下线，如需约定请直接发消息沟通</view>
           </view>
         </view>
 

@@ -42,13 +42,6 @@
 .summary-price.free {
   color: var(--free-c);
 }
-.summary-meet {
-  font-size: 22rpx;
-  color: var(--brand);
-  background: var(--brand-light);
-  border-radius: var(--radius-full);
-  padding: 8rpx 16rpx;
-}
 /* 消息区 */
 .msg-area {
   flex: 1;
@@ -109,63 +102,19 @@
 .anchor {
   height: 8rpx;
 }
-/* 面交卡片（§4.4：440rpx + 描边 rgba(7,192,96,0.4)） */
-.meet-card {
+/* 预留卡片基础（原 meet 卡样式已随面交功能下线移除） */
+.reserve-card {
   width: 440rpx;
   background: var(--bg-card);
   border-radius: var(--radius-md);
   padding: var(--sp-3);
   border: 1rpx solid rgba(7, 192, 96, 0.4);
 }
-.meet-head {
+.reserve-head {
   font-size: 20rpx;
   font-weight: 500;
   color: var(--text-3);
   margin-bottom: var(--sp-2);
-}
-.meet-line {
-  display: flex;
-  margin-bottom: var(--sp-1);
-}
-.meet-k {
-  width: 80rpx;
-  font-size: 24rpx;
-  color: var(--text-3);
-}
-.meet-v {
-  flex: 1;
-  font-size: 28rpx;
-  color: var(--text-1);
-  word-break: break-all;
-}
-.meet-status {
-  margin-top: var(--sp-2);
-  font-size: 24rpx;
-  color: var(--text-3);
-}
-/* 已确认 = brand-light 底绿字条，复述时间·地点 */
-.meet-status.confirmed {
-  background: var(--brand-light);
-  color: var(--brand);
-  border-radius: var(--radius-sm);
-  padding: 12rpx 16rpx;
-}
-.meet-status.declined {
-  color: var(--text-3);
-}
-.meet-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--sp-2);
-  margin-top: var(--sp-2);
-}
-/* 面交下线后的历史卡状态文本 */
-.meet-status.offline {
-  background: var(--bg-inset);
-  color: var(--text-3);
-  border-radius: var(--radius-sm);
-  padding: 12rpx 16rpx;
-  font-size: 22rpx;
 }
 /* 输入区（面交入口已下线：快捷 + 输入 + 拍照 + 发送） */
 .input-area {
@@ -314,8 +263,7 @@
   padding: 12rpx 28rpx;
 }
 
-/* ---------- 预留卡片（M2 补项） ---------- */
-.reserve-card-msg { width: 440rpx; }
+/* 预留消息卡其余样式 */
 .reserve-msg-line { font-size: 26rpx; color: var(--text-1); margin-bottom: var(--sp-1); word-break: break-all; }
 .reserve-msg-status { font-size: 22rpx; border-radius: var(--radius-sm); padding: 10rpx 14rpx; }
 .reserve-msg-status.st-pending { background: rgba(250, 157, 59, 0.12); color: #fa9d3b; }

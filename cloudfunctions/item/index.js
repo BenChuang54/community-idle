@@ -75,7 +75,6 @@ async function ensureChat(itemId, item, buyerOpenid) {
       participants: [buyerOpenid, item.openid],
       lastMsg: { type: 'text', text: '', at: now },
       unread: {},
-      meetStatus: 'none',
       createdAt: now,
       updatedAt: now,
     },
@@ -106,18 +105,6 @@ async function updateReserveCard(r, status) {
       data: { ['reserve.status']: status, ['reserve.lockedUntil']: r.lockedUntil || 0 },
     })
   } catch (e) {}
-}
-
-// 会话内未完结面交邀请统一关闭（预留取消/到期后不留脏 pending 卡）
-async function closePendingMeets(chatId) {
-  if (!chatId) return
-  const res = await db.collection('messages').where({ chatId, type: 'meet', 'meet.status': 'pending' }).get()
-  for (const m of res.data) {
-    await db.collection('messages').doc(m._id).update({ data: { 'meet.status': 'declined' } })
-  }
-  if (res.data.length) {
-    await db.collection('chats').doc(chatId).update({ data: { meetStatus: 'declined', updatedAt: Date.now() } })
-  }
 }
 
 // 到期通知统一文本（恰一次去重的 key 之一，多处发送必须同文同源）
@@ -168,12 +155,11 @@ async function recoverStaleReservation(r) {
   }
   await updateReserveCard(r, 'expired')
   await pushMsgOnce(r.chatId, r.buyer, EXPIRED_TEXT, r.lockedUntil)
-  await closePendingMeets(r.chatId)
   await db.collection('reservations').doc(r._id).update({ data: { cleanupDone: true } })
   return true
 }
 
-// 结束某物品的预留（lock 释放/成交/取消后调用），发系统消息并清理面交卡。
+// 结束某物品的预留（lock 释放/成交/取消后调用），发系统通知。
 // reservationId 给定时只终结该预留——避免释放旧锁时误伤释放后新建立的 pending 申请
 async function finishReservation(itemId, status, reason, reservationId) {
   await ensureReservations()
@@ -195,7 +181,6 @@ async function finishReservation(itemId, status, reason, reservationId) {
       // 有稳定事件锚点（锁定/确认时间）走恰一次；无锚点（pending 直接终结）保持普通发送
       await pushMsgOnce(r.chatId, r.buyer, text, r.lockedUntil || r.confirmedAt || 0)
     }
-    if (status === 'expired' || status === 'cancelled') await closePendingMeets(r.chatId)
     // 清理完成标记：中断后 sweeper/读路径恢复据此补齐（已标记则不重复清理）
     await db.collection('reservations').doc(r._id).update({ data: { cleanupDone: true } })
   }
@@ -619,9 +604,6 @@ exports.main = async (event) => {
           // 本预留记录因上次清理中断残留 active），仅终结本预留 + 补面交卡清理（幂等恢复）
           const it = (await db.collection('items').doc(r.itemId).get()).data
           if (it && it.status === 'reserved') return fail('物品状态已变化，请刷新后重试')
-          await closePendingMeets(r.chatId)
-        } else {
-          await closePendingMeets(r.chatId)
         }
       }
       await db.collection('reservations').where({ _id: id, status: _.in(['pending', 'active']) }).update({ data: { status: 'cancelled', closedAt: now, closedReason: OPENID === r.buyer ? '买家取消' : '卖家取消' } })

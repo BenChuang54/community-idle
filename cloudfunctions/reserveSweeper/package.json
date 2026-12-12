@@ -2,5 +2,8 @@
   "name": "reserveSweeper",
   "version": "1.0.0",
   "description": "预留定时清扫：pending 24h 过期 / active 48h 到期释放",
-  "main": "index.js"
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
 }

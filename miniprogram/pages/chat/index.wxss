@@ -196,8 +196,9 @@
   line-height: 72rpx;
   padding: 0 var(--sp-3);
   font-size: 28rpx;
-  /* 覆盖 .btn 的 width:100%，否则发送按钮以整行为基准参与 flex 收缩、挤占输入框宽度 */
-  width: auto;
+  /* 微信 button 默认 width:184px 优先级高于 class，须 !important 压制（同 .btn-mini 约定）；
+     否则发送按钮固定 184px、输入框被挤到 ~42px */
+  width: auto !important;
   flex: none;
 }
 .panel {

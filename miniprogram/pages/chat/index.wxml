@@ -7,8 +7,8 @@
       <view class="summary-price" wx:if="{{!chat.itemFree}}">¥{{chat.itemPrice}}</view>
       <view class="summary-price free" wx:else>免费送</view>
     </view>
-    <view wx:if="{{chat.meetStatus === 'confirmed'}}" class="summary-meet">🤝 已约定面交</view>
-    <view wx:elif="{{chat.meetStatus === 'pending'}}" class="summary-meet">🤝 待确认面交</view>
+    <view wx:if="{{chat.meetStatus === 'confirmed'}}" class="summary-meet">🤝 面交 · 已约定（历史）</view>
+    <view wx:elif="{{chat.meetStatus === 'pending'}}" class="summary-meet">🤝 面交 · 已下线（历史）</view>
   </view>
 
   <!-- 对方被封禁提示条（§5 状态表） -->
@@ -98,7 +98,7 @@
   <!-- 输入区（面交入口已下线：快捷 + 输入 + 拍照 + 发送） -->
   <view class="input-area">
     <view class="input-row">
-      <view class="tool-btn {{panel === 'quick' ? 'on' : ''}}" hover-class="tool-hp" bindtap="onQuickOpen">💬</view>
+      <view class="tool-btn {{panel === 'quick' ? 'on' : ''}}" hover-class="tool-hp" aria-label="快捷语" bindtap="onQuickOpen">💬</view>
       <input
         class="ipt-msg {{inputFocused ? 'focused' : ''}}"
         value="{{input}}"
@@ -111,19 +111,20 @@
         bindblur="onInputBlur"
         bindconfirm="onSendText"
       />
-      <view class="tool-btn {{uploading ? 'busy' : ''}}" hover-class="tool-hp" bindtap="onPickImage">{{uploading ? '⏳' : '📷'}}</view>
-      <button class="send-pill {{sending || !input ? 'off' : ''}}" hover-class="send-hp" disabled="{{sending || !input}}" bindtap="onSendText">发送</button>
+      <view class="tool-btn {{uploading ? 'busy' : ''}}" hover-class="tool-hp" aria-label="拍照或从相册选图发送" bindtap="onPickImage">{{uploading ? '⏳' : '📷'}}</view>
+      <button class="send-pill {{sending || !input ? 'off' : ''}}" hover-class="send-hp" aria-label="发送消息" disabled="{{sending || !input}}" bindtap="onSendText">发送</button>
     </view>
 
-    <!-- 快捷语面板 -->
+    <!-- 快捷语面板（点选追加到草稿，不覆盖） -->
     <view wx:if="{{panel === 'quick'}}" class="panel">
-      <view class="panel-title">快捷语，点一下直接填入</view>
+      <view class="panel-title">快捷语，点一下追加到输入框</view>
       <view class="quick-grid">
         <view
           wx:for="{{QUICK_REPLIES}}"
           wx:key="*this"
           class="quick-chip"
           hover-class="quick-hp"
+          aria-label="快捷语：{{item}}"
           data-text="{{item}}"
           bindtap="onQuickPick"
         >{{item}}</view>

@@ -139,6 +139,11 @@ Page({
   },
 
   onPickImage() {
+    // 上传进行中在打开选择器前拦截并提示（按钮同时置 ⏳）
+    if (this.data.uploading) {
+      wx.showToast({ title: '图片上传中，请稍候', icon: 'none' })
+      return
+    }
     wx.chooseMedia({
       count: 1,
       mediaType: ['image'],
@@ -172,8 +177,11 @@ Page({
     this.setData({ panel: this.data.panel === 'quick' ? '' : 'quick' })
   },
   onQuickPick(e: WechatMiniprogram.TouchEvent) {
+    // 快捷语追加到草稿（保留已输入内容），不覆盖
     const text = e.currentTarget.dataset.text as string
-    this.setData({ input: text, panel: '' })
+    const cur = this.data.input
+    const next = cur ? cur.replace(/\s+$/, '') + ' ' + text : text
+    this.setData({ input: next, panel: '' })
   },
   onInputFocus() {
     this.setData({ inputFocused: true, panel: '' })

@@ -22,11 +22,17 @@ exports.main = async (event) => {
 
   // 心跳：记录执行来源（Timer=定时触发器触发 / direct=手动直调），供触发器挂载验证用
   const source = event && event.Type === 'Timer' ? 'timer:' + (event.TriggerName || '?') : 'direct'
+  let hbError = null
   try {
-    await db.collection('config').doc('sweeperHeartbeat').update({ data: { lastRun: now, source, updatedAt: now } })
+    // 注意：update 对不存在的文档不抛错、只返回 updated:0，须按返回值走兜底 add
+    const hb = await db.collection('config').doc('sweeperHeartbeat').update({ data: { lastRun: now, source, updatedAt: now } })
+    if (!(hb.stats && hb.stats.updated === 1)) {
+      await db.collection('config').add({ data: { _id: 'sweeperHeartbeat', lastRun: now, source, updatedAt: now } })
+    }
   } catch (e) {
-    try { await db.collection('config').add({ data: { _id: 'sweeperHeartbeat', lastRun: now, source, updatedAt: now } }) } catch (e2) {}
+    hbError = e.errMsg || e.message || String(e)
   }
+  if (hbError) summary.heartbeatError = hbError
 
   // 1) pending 超时 → expired（未锁定，无需动 items）
   try {

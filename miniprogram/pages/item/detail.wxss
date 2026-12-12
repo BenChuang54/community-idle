@@ -248,4 +248,21 @@
 .r-name { font-size: 26rpx; color: var(--text-1); }
 .r-price { font-size: 24rpx; color: var(--text-3); margin-top: 4rpx; }
 .r-btns { display: flex; gap: var(--sp-1); }
-.reserve-btn { flex: none; width: 160rpx !important; margin-right: var(--sp-2); }
+.reserve-btn {
+  flex: none;
+  width: 200rpx !important;
+  height: 88rpx;
+  line-height: 88rpx;
+  margin-right: var(--sp-2);
+  background: var(--brand-light);
+  color: var(--brand);
+  border: 2rpx solid var(--brand);
+  font-weight: 600;
+}
+.reserve-btn-hp {
+  background: var(--brand);
+  color: #ffffff;
+}
+.fav-hp {
+  opacity: 0.7;
+}

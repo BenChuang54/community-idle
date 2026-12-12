@@ -98,13 +98,17 @@ async function pushMsg(chatId, from, text, extra) {
 }
 
 // 预留申请卡状态同步（卡片随状态流转更新，双方聊天里即时可见）
+// 返回 true=卡片已更新（状态记录以卡片为准，不再重复发普通文字通知）；false=无卡或更新失败（走文字兜底）
 async function updateReserveCard(r, status) {
-  if (!r.cardMsgId || !r.chatId) return
+  if (!r.cardMsgId || !r.chatId) return false
   try {
     await db.collection('messages').doc(r.cardMsgId).update({
       data: { ['reserve.status']: status, ['reserve.lockedUntil']: r.lockedUntil || 0 },
     })
-  } catch (e) {}
+    return true
+  } catch (e) {
+    return false
+  }
 }
 
 // 到期通知统一文本（恰一次去重的 key 之一，多处发送必须同文同源）
@@ -153,8 +157,9 @@ async function recoverStaleReservation(r) {
   } else if (r.cleanupDone) {
     return false // 已清理完成，无需恢复
   }
-  await updateReserveCard(r, 'expired')
-  await pushMsgOnce(r.chatId, r.buyer, EXPIRED_TEXT, r.lockedUntil)
+  const cardOk = await updateReserveCard(r, 'expired')
+  // 卡片已更新（状态记录完整）→ 不重复发普通文字；无卡/更新失败才文字兜底
+  if (!cardOk) await pushMsgOnce(r.chatId, r.buyer, EXPIRED_TEXT, r.lockedUntil)
   await db.collection('reservations').doc(r._id).update({ data: { cleanupDone: true } })
   return true
 }
@@ -170,15 +175,15 @@ async function finishReservation(itemId, status, reason, reservationId) {
     await db.collection('reservations').doc(r._id).update({
       data: { status, closedAt: Date.now(), ...(reason ? { closedReason: reason } : {}) },
     })
-    await updateReserveCard(r, status)
-    if (r.chatId) {
+    const cardOk = await updateReserveCard(r, status)
+    if (r.chatId && !cardOk) {
       const text =
         status === 'expired'
           ? EXPIRED_TEXT
           : status === 'done'
             ? '已成交，预留完成'
             : '预留已结束' + (reason ? '：' + reason : '')
-      // 有稳定事件锚点（锁定/确认时间）走恰一次；无锚点（pending 直接终结）保持普通发送
+      // 无卡片可更新（异常残留）才用文字兜底，有卡即以卡片为状态记录
       await pushMsgOnce(r.chatId, r.buyer, text, r.lockedUntil || r.confirmedAt || 0)
     }
     // 清理完成标记：中断后 sweeper/读路径恢复据此补齐（已标记则不重复清理）
@@ -507,8 +512,9 @@ exports.main = async (event) => {
         return fail('申请已过期')
       }
       await db.collection('reservations').doc(id).update({ data: { status: 'withdrawn', closedAt: Date.now() } })
-      await updateReserveCard(r, 'withdrawn')
-      if (r.chatId) await pushMsg(r.chatId, OPENID, '买家撤回了预留申请')
+      // 卡片已更新即以卡片为状态记录，不再重复发普通文字通知
+      const cardOk = await updateReserveCard(r, 'withdrawn')
+      if (!cardOk && r.chatId) await pushMsg(r.chatId, OPENID, '买家撤回了预留申请')
       return ok(null, '已撤回申请')
     }
 
@@ -531,8 +537,8 @@ exports.main = async (event) => {
       if (!accept) {
         const rej = await db.collection('reservations').where({ _id: id, status: 'pending' }).update({ data: { status: 'rejected', closedAt: now } })
         if (rej.stats && rej.stats.updated === 1) {
-          await updateReserveCard(r, 'rejected')
-          if (r.chatId) await pushMsg(r.chatId, r.buyer, '卖家婉拒了预留申请')
+          const cardOk = await updateReserveCard(r, 'rejected')
+          if (!cardOk && r.chatId) await pushMsg(r.chatId, r.buyer, '卖家婉拒了预留申请')
         }
         return ok(null, '已婉拒')
       }
@@ -558,7 +564,7 @@ exports.main = async (event) => {
         .update({ data: { status: 'active', confirmedAt: now, lockedUntil: lockDeadline } })
       const firstRun = !!(act.stats && act.stats.updated === 1)
       const confirmedAt = firstRun ? now : (r.confirmedAt || now)
-      await updateReserveCard(Object.assign({}, r, { lockedUntil: lockDeadline }), 'active')
+      const cardOk = await updateReserveCard(Object.assign({}, r, { lockedUntil: lockDeadline }), 'active')
       // 阶段3 其余申请逐条处理，中断残留也可恢复：
       // pending → 条件更新关闭；上次中断已关闭但卡片/通知未完成的（closedAt 晚于本次确认）→ 补卡片 + 按时间查重补通知
       const others = await db.collection('reservations')
@@ -580,8 +586,8 @@ exports.main = async (event) => {
         await updateReserveCard(o, 'closed')
         if (o.chatId) await pushMsgOnce(o.chatId, o.buyer, '卖家已预留给其他买家', since)
       }
-      // 确认通知按 confirmedAt 查重：中断续跑补发漏发的，重试不重发
-      if (r.chatId) await pushMsgOnce(r.chatId, r.seller, '卖家确认预留，48 小时内有效，请在预留期内面交', confirmedAt)
+      // 确认通知：卡片已更新即以卡片为状态记录不重复发文字；无卡（首次运行前异常残留）才按锚点补发恰一次
+      if (r.chatId && !cardOk) await pushMsgOnce(r.chatId, r.seller, '卖家确认预留，48 小时内有效，请在预留期内面交', confirmedAt)
       return ok({ lockedUntil: lockDeadline, resumed: !firstRun }, '已确认预留（48小时内有效）')
     }
 
@@ -607,8 +613,8 @@ exports.main = async (event) => {
         }
       }
       await db.collection('reservations').where({ _id: id, status: _.in(['pending', 'active']) }).update({ data: { status: 'cancelled', closedAt: now, closedReason: OPENID === r.buyer ? '买家取消' : '卖家取消' } })
-      await updateReserveCard(r, 'cancelled')
-      if (r.chatId) await pushMsg(r.chatId, OPENID, '预留已取消，物品重新开放')
+      const cardOk = await updateReserveCard(r, 'cancelled')
+      if (!cardOk && r.chatId) await pushMsg(r.chatId, OPENID, '预留已取消，物品重新开放')
       return ok(null, '已取消预留，物品重新开放')
     }
 

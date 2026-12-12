@@ -108,7 +108,7 @@
 
     <!-- 底部操作栏（§4.3：♡ / 💬聊一聊；§5 状态表四态） -->
     <view class="foot-bar">
-      <view class="fav {{favorited ? 'on' : ''}}" bindtap="onFav" wx:if="{{btnState === 'chat'}}">
+      <view class="fav {{favorited ? 'on' : ''}}" hover-class="fav-hp" bindtap="onFav" wx:if="{{btnState === 'chat' || btnState === 'reserved'}}">
         <text class="fav-icon">{{favorited ? '♥' : '♡'}}</text>
         <text class="fav-txt">收藏</text>
       </view>
@@ -118,7 +118,8 @@
       </view>
       <button
         wx:if="{{showReserveApply}}"
-        class="btn secondary reserve-btn"
+        class="btn reserve-btn"
+        hover-class="reserve-btn-hp"
         aria-label="申请预留该物品"
         bindtap="onReserveApply"
       >🔒 预留</button>

@@ -73,7 +73,7 @@ Page({
             : it.status === 'reserved' && !(myRes && myRes.status === 'active')
               ? 'reserved'
               : 'chat'
-      const showReserveApply = !mine && !it.hidden && it.status !== 'sold' && it.status !== 'off' && !(myRes && (myRes.status === 'pending' || myRes.status === 'active'))
+      const showReserveApply = !mine && !it.hidden && it.status !== 'sold' && it.status !== 'off' && it.status !== 'reserved' && !(myRes && (myRes.status === 'pending' || myRes.status === 'active'))
       this.setData({
         item: it,
         favorited: !!it.favorited,

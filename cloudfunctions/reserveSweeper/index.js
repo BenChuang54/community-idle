@@ -42,11 +42,15 @@ async function pushMsgOnce(chatId, from, text, since) {
 
 // 过期预留清理（幂等，可重复执行）：补卡片状态、补通知（恰一次）、打 cleanupDone 标记
 async function cleanupExpiredReservation(r, now) {
+  let cardOk = false
   if (r.cardMsgId) {
-    try { await db.collection('messages').doc(r.cardMsgId).update({ data: { ['reserve.status']: 'expired', ['reserve.lockedUntil']: r.lockedUntil || 0 } }) } catch (e) {}
+    try {
+      await db.collection('messages').doc(r.cardMsgId).update({ data: { ['reserve.status']: 'expired', ['reserve.lockedUntil']: r.lockedUntil || 0 } })
+      cardOk = true
+    } catch (e) {}
   }
-  // 去重锚点与 item 恢复路径一致（均用 lockedUntil）——同一到期事件两条路径命中同一坑位，恰一次
-  await pushMsgOnce(r.chatId, r.buyer, EXPIRED_TEXT, r.lockedUntil)
+  // 卡片已更新即以卡片为状态记录；无卡/更新失败才文字兜底（去重锚点与 item 恢复路径一致）
+  if (!cardOk) await pushMsgOnce(r.chatId, r.buyer, EXPIRED_TEXT, r.lockedUntil)
   await db.collection('reservations').doc(r._id).update({ data: { cleanupDone: true } })
 }
 

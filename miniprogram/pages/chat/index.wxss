@@ -299,3 +299,16 @@
   border-radius: 999rpx;
   padding: 12rpx 28rpx;
 }
+
+/* ---------- 预留卡片（M2 补项） ---------- */
+.reserve-card-msg { width: 440rpx; }
+.reserve-msg-line { font-size: 26rpx; color: var(--text-1); margin-bottom: var(--sp-1); word-break: break-all; }
+.reserve-msg-status { font-size: 22rpx; border-radius: var(--radius-sm); padding: 10rpx 14rpx; }
+.reserve-msg-status.st-pending { background: rgba(250, 157, 59, 0.12); color: #fa9d3b; }
+.reserve-msg-status.st-active { background: var(--brand-light); color: var(--brand); }
+.reserve-msg-status.st-done { background: var(--brand-light); color: var(--brand); }
+.reserve-msg-status.st-withdrawn,
+.reserve-msg-status.st-rejected,
+.reserve-msg-status.st-closed,
+.reserve-msg-status.st-cancelled,
+.reserve-msg-status.st-expired { background: var(--bg-inset); color: var(--text-3); }

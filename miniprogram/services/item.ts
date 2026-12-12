@@ -55,3 +55,20 @@ export function uploadItemImage(filePath: string, openid: string, index: number)
     .uploadFile({ cloudPath: `items/${openid}-${Date.now()}-${index}.${ext}`, filePath })
     .then((res) => res.fileID)
 }
+
+// ---------- 预留交易（M2 补项）：申请 24h 有效，卖家确认后锁定 48h ----------
+export function reserveApply(itemId: string, price?: number | null): Promise<ICloudResult<{ reservationId: string }>> {
+  return callCloud('item', { action: 'reserveApply', itemId, price: price === undefined ? null : price })
+}
+
+export function reserveWithdraw(reservationId: string): Promise<ICloudResult<null>> {
+  return callCloud('item', { action: 'reserveWithdraw', reservationId })
+}
+
+export function reserveRespond(reservationId: string, accept: boolean): Promise<ICloudResult<{ lockedUntil?: number }>> {
+  return callCloud('item', { action: 'reserveRespond', reservationId, accept })
+}
+
+export function reserveCancel(reservationId: string): Promise<ICloudResult<null>> {
+  return callCloud('item', { action: 'reserveCancel', reservationId })
+}

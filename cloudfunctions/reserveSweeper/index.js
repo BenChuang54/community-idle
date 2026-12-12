@@ -1,0 +1,60 @@
+// cloudfunctions/reserveSweeper/index.js — 预留定时清扫（M2 补项）
+// 主动过期兜底：pending 超过 24h → expired；active 超过 48h（lockedUntil）→ 释放物品回在售。
+// 正确性不依赖本函数：item 云函数 list/detail/apply 均有懒过期校验，本函数只负责主动及时释放+通知。
+const cloud = require('wx-server-sdk')
+
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
+const db = cloud.database()
+const _ = db.command
+
+async function pushMsg(chatId, from, text) {
+  if (!chatId) return
+  const now = Date.now()
+  try {
+    await db.collection('messages').add({ data: { chatId, from, type: 'text', text, imageFileID: '', meet: null, createdAt: now } })
+    await db.collection('chats').doc(chatId).update({ data: { lastMsg: { type: 'text', text, at: now }, updatedAt: now } })
+  } catch (e) {}
+}
+
+exports.main = async () => {
+  const now = Date.now()
+  const summary = { expiredPending: 0, releasedActive: 0, errors: [] }
+
+  // 1) pending 超时 → expired（未锁定，无需动 items）
+  try {
+    const pend = await db.collection('reservations').where({ status: 'pending', expiresAt: _.lt(now) }).limit(100).get()
+    for (const r of pend.data) {
+      await db.collection('reservations').doc(r._id).update({ data: { status: 'expired', closedAt: now } })
+      await pushMsg(r.chatId, r.buyer, '预留申请已过期（24小时未确认）')
+      summary.expiredPending++
+    }
+  } catch (e) {
+    summary.errors.push('pending: ' + (e.errMsg || e.message))
+  }
+
+  // 2) active 超时 → 释放物品（CAS 防并发）+ 关闭面交卡 + 通知
+  try {
+    const act = await db.collection('reservations').where({ status: 'active', lockedUntil: _.lt(now) }).limit(100).get()
+    for (const r of act.data) {
+      const rel = await db
+        .collection('items')
+        .where({ _id: r.itemId, status: 'reserved', reservedBy: r.buyer })
+        .update({ data: { status: 'onsale', reservedBy: '', reservedUntil: 0, updatedAt: now } })
+      if (rel.stats && rel.stats.updated === 1) {
+        // 该会话未完结面交邀请关闭
+        try {
+          const meets = await db.collection('messages').where({ chatId: r.chatId, type: 'meet', 'meet.status': 'pending' }).get()
+          for (const m of meets.data) await db.collection('messages').doc(m._id).update({ data: { 'meet.status': 'declined' } })
+          if (meets.data.length) await db.collection('chats').doc(r.chatId).update({ data: { meetStatus: 'declined', updatedAt: now } })
+        } catch (e) {}
+      }
+      await db.collection('reservations').doc(r._id).update({ data: { status: 'expired', closedAt: now, closedReason: '预留到期' } })
+      await pushMsg(r.chatId, r.buyer, '预留已到期（48小时），物品重新开放')
+      summary.releasedActive++
+    }
+  } catch (e) {
+    summary.errors.push('active: ' + (e.errMsg || e.message))
+  }
+
+  return { ok: true, summary }
+}

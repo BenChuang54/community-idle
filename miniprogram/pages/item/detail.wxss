@@ -200,3 +200,17 @@
 .fav-off {
   opacity: 0.4;
 }
+
+/* ---------- 预留交易（M2 补项） ---------- */
+.reserve-card { margin-top: var(--sp-2); }
+.reserve-line { font-size: 26rpx; color: var(--text-2); line-height: 1.5; }
+.reserve-line.ok { color: var(--brand); }
+.reserve-actions { margin-top: var(--sp-2); display: flex; justify-content: flex-end; }
+.reserve-req { display: flex; align-items: center; margin-top: var(--sp-2); }
+.r-avatar { width: 64rpx; height: 64rpx; border-radius: 50%; background: var(--bg-inset); flex-shrink: 0; }
+.r-avatar.ph { display: flex; align-items: center; justify-content: center; color: var(--text-3); font-size: 28rpx; }
+.r-mid { flex: 1; min-width: 0; margin: 0 var(--sp-2); }
+.r-name { font-size: 26rpx; color: var(--text-1); }
+.r-price { font-size: 24rpx; color: var(--text-3); margin-top: 4rpx; }
+.r-btns { display: flex; gap: var(--sp-1); }
+.reserve-btn { flex: none; width: 160rpx !important; margin-right: var(--sp-2); }

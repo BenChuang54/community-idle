@@ -24,7 +24,7 @@ interface ICloudResult<T> {
 type ICondition = '全新' | '九成新' | '八成新' | '明显使用'
 
 /** 物品状态 */
-type IItemStatus = 'onsale' | 'sold' | 'off'
+type IItemStatus = 'onsale' | 'reserved' | 'sold' | 'off'
 
 /** 物品 */
 interface IItem {
@@ -46,9 +46,35 @@ interface IItem {
   reportCount: number
   createdAt: number
   updatedAt: number
+  /** 预留（reserved 时下发；非参与方服务端已剔除） */
+  reservedBy?: string
+  reservedUntil?: number
   /** 客户端展示辅助（列表页计算后填入，不落库） */
   timeText?: string
   favorited?: boolean
+}
+
+/** 预留申请 */
+interface IReservation {
+  _id: string
+  itemId: string
+  itemTitle: string
+  buyer: string
+  seller: string
+  price: number | null
+  status: 'pending' | 'active' | 'withdrawn' | 'rejected' | 'closed' | 'cancelled' | 'expired' | 'done'
+  chatId: string
+  cardMsgId?: string
+  createdAt: number
+  expiresAt: number // pending 24h 截止
+  confirmedAt: number
+  lockedUntil: number // active 48h 截止
+  closedAt?: number
+  closedReason?: string
+  /** 卖家申请列表展示辅助（服务端补齐） */
+  nickname?: string
+  avatarUrl?: string
+  building?: string
 }
 
 /** 会话 */
@@ -62,7 +88,7 @@ interface IChat {
   buyer: IPeer
   seller: IPeer
   participants: string[] // [buyerOpenid, sellerOpenid]
-  lastMsg: { type: 'text' | 'image' | 'meet'; text: string; at: number }
+  lastMsg: { type: 'text' | 'image' | 'meet' | 'reserve'; text: string; at: number }
   unread: { [openid: string]: number }
   meetStatus: 'none' | 'pending' | 'confirmed' | 'declined'
   createdAt: number
@@ -85,7 +111,7 @@ interface IMessage {
   _id: string
   chatId: string
   from: string
-  type: 'text' | 'image' | 'meet'
+  type: 'text' | 'image' | 'meet' | 'reserve'
   text: string
   imageFileID: string
   meet: {
@@ -93,6 +119,13 @@ interface IMessage {
     time: string // 展示文本，如「周六 15:00」或「12-14 15:00」
     note: string
     status: 'pending' | 'confirmed' | 'declined'
+  }
+  reserve?: {
+    reservationId: string
+    status: 'pending' | 'active' | 'withdrawn' | 'rejected' | 'closed' | 'cancelled' | 'expired' | 'done'
+    price: number | null
+    expiresAt?: number
+    lockedUntil?: number
   }
   createdAt: number
   /** 客户端展示辅助 */

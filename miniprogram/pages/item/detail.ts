@@ -1,6 +1,6 @@
 // pages/item/detail.ts — 物品详情页（TONG-54 §4.3）
 // 图集轮播 + 价格/描述/新旧 + 卖家卡片 + ♡收藏 + 💬聊一聊 + ⋯举报
-import { itemDetail, favToggle, markSold } from '../../services/item'
+import { itemDetail, favToggle, markSold, reserveApply, reserveWithdraw, reserveRespond, reserveCancel } from '../../services/item'
 import { createReport } from '../../services/report'
 import { fmtRelative } from '../../utils/time'
 import { ensureSession } from '../../utils/auth'
@@ -23,6 +23,13 @@ Page({
     priceDec: '',
     reportSheet: false,
     reasons: REPORT_REASONS,
+    // 预留交易
+    reserveRole: 'other',
+    pendingList: [] as IReservation[],
+    myReservation: null as IReservation | null,
+    reservedUntilText: '',
+    applyDeadlineText: '',
+    showReserveApply: false,
   },
 
   onLoad(options: Record<string, string | undefined>) {
@@ -42,6 +49,14 @@ Page({
         return
       }
       const it = res.data.item
+      const reserveData = (res.data as { reserve?: { role?: string; pending?: IReservation[]; mine?: IReservation | null } }).reserve || {}
+      const pend = reserveData.pending || []
+      const myRes = reserveData.mine || null
+      const fmtDeadline = (ts: number) => {
+        const d = new Date(ts)
+        const p2 = (n: number) => String(n).padStart(2, '0')
+        return `${d.getMonth() + 1}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`
+      }
       const pi = it.free ? '0' : String(Math.floor(it.price))
       const pd = it.free ? '' : (it.price % 1).toFixed(2).slice(2)
       // ensureSession 兜底：分享卡冷启动直达详情时 onLaunch 的会话可能未回填，
@@ -49,7 +64,16 @@ Page({
       const session = await ensureSession().catch(() => null)
       const mine = session ? session.openid === it.openid : false
       // 按钮四态（§5 状态表）：自己物品/已卖出/已下架(被屏蔽)/可聊
-      const btnState = mine ? 'mine' : it.hidden || it.status === 'off' ? 'off' : it.status === 'sold' ? 'sold' : 'chat'
+      const btnState = mine
+        ? 'mine'
+        : it.hidden || it.status === 'off'
+          ? 'off'
+          : it.status === 'sold'
+            ? 'sold'
+            : it.status === 'reserved' && !(myRes && myRes.status === 'active')
+              ? 'reserved'
+              : 'chat'
+      const showReserveApply = !mine && !it.hidden && it.status !== 'sold' && it.status !== 'off' && !(myRes && (myRes.status === 'pending' || myRes.status === 'active'))
       this.setData({
         item: it,
         favorited: !!it.favorited,
@@ -62,6 +86,12 @@ Page({
         timeText: fmtRelative(it.createdAt),
         priceInt: pi,
         priceDec: pd,
+        reserveRole: reserveData.role || 'other',
+        pendingList: pend,
+        myReservation: myRes,
+        reservedUntilText: it.reservedUntil ? fmtDeadline(it.reservedUntil) : '',
+        applyDeadlineText: myRes && myRes.status === 'pending' ? fmtDeadline(myRes.expiresAt) : '',
+        showReserveApply,
       })
     } catch (err) {
       this.setData({ loading: false })
@@ -163,6 +193,117 @@ Page({
             void that.fetch()
           } else {
             wx.showToast({ title: r.msg, icon: 'none' })
+          }
+        })()
+      },
+    })
+  },
+
+  // ---------- 预留交易 ----------
+  /** 买家申请预留（可直接申请，约定价可选填，留空按标价面议） */
+  onReserveApply() {
+    const that = this
+    wx.showModal({
+      title: '申请预留',
+      content: '卖家确认后为你预留 48 小时，线下面交付款。可填写约定价（不填按标价）',
+      editable: true,
+      placeholderText: '约定价（元，可留空）',
+      success(res) {
+        if (!res.confirm) return
+        const raw = (res.content || '').trim()
+        const price = raw === '' ? null : Number(raw)
+        void (async () => {
+          wx.showLoading({ title: '提交中' })
+          const r = await reserveApply(that.data.itemId, price)
+          wx.hideLoading()
+          if (r.ok) {
+            wx.showToast({ title: '已提交，等待卖家确认', icon: 'success' })
+            void that.fetch()
+          } else {
+            wx.showModal({ title: '申请失败', content: r.msg, showCancel: false })
+          }
+        })()
+      },
+    })
+  },
+
+  /** 买家撤回 pending 申请 */
+  onReserveWithdraw() {
+    const that = this
+    const rsv = this.data.myReservation
+    if (!rsv) return
+    wx.showModal({
+      title: '撤回申请',
+      content: '撤回后可重新申请，确定撤回？',
+      success(res) {
+        if (!res.confirm) return
+        void (async () => {
+          const r = await reserveWithdraw(rsv._id)
+          if (r.ok) {
+            wx.showToast({ title: '已撤回', icon: 'success' })
+            void that.fetch()
+          } else {
+            wx.showModal({ title: '撤回失败', content: r.msg, showCancel: false })
+          }
+        })()
+      },
+    })
+  },
+
+  /** 卖家确认预留（CAS 锁定，并发只锁一人） */
+  onReserveConfirm(e: WechatMiniprogram.TouchEvent) {
+    const that = this
+    const id = e.currentTarget.dataset.id as string
+    wx.showModal({
+      title: '确认预留',
+      content: '确认预留给该买家？其他申请将结束，物品锁定 48 小时',
+      success(res) {
+        if (!res.confirm) return
+        void (async () => {
+          const r = await reserveRespond(id, true)
+          if (r.ok) {
+            wx.showToast({ title: '已确认预留', icon: 'success' })
+            void that.fetch()
+          } else {
+            wx.showModal({ title: '确认失败', content: r.msg, showCancel: false })
+          }
+        })()
+      },
+    })
+  },
+
+  /** 卖家婉拒单个申请 */
+  onReserveReject(e: WechatMiniprogram.TouchEvent) {
+    const that = this
+    const id = e.currentTarget.dataset.id as string
+    void (async () => {
+      const r = await reserveRespond(id, false)
+      if (r.ok) {
+        wx.showToast({ title: '已婉拒', icon: 'success' })
+        void that.fetch()
+      } else {
+        wx.showToast({ title: r.msg, icon: 'none' })
+      }
+    })()
+  },
+
+  /** 双方取消预留（active → 释放物品） */
+  onReserveCancel() {
+    const that = this
+    const rsv = this.data.myReservation
+    if (!rsv) return
+    wx.showModal({
+      title: '取消预留',
+      content: '取消后物品将重新开放申请，确定取消？',
+      success(res) {
+        if (!res.confirm) return
+        void (async () => {
+          const r = await reserveCancel(rsv._id)
+          if (r.ok) {
+            wx.showToast({ title: '已取消', icon: 'success' })
+            void that.fetch()
+          } else {
+            wx.showModal({ title: '取消失败', content: r.msg, showCancel: false })
           }
         })()
       },

@@ -36,6 +36,24 @@
         <!-- 时间分隔（>5min） -->
         <view wx:if="{{item.showTime}}" class="time-divider">{{item.timeText}}</view>
 
+        <!-- 预留卡片（M2 补项：状态随服务端流转同步） -->
+        <view wx:elif="{{item.type === 'reserve'}}" class="msg-row {{item.mine ? 'mine' : ''}}">
+          <view class="meet-card reserve-card-msg">
+            <view class="meet-head">📦 预留申请</view>
+            <view class="reserve-msg-line">{{item.text}}</view>
+            <view class="reserve-msg-status st-{{item.reserve.status}}">
+              {{item.reserve.status === 'pending' ? '⏳ 等待卖家确认（24小时内有效）'
+                : item.reserve.status === 'active' ? '✅ 已预留（48小时内有效）'
+                : item.reserve.status === 'withdrawn' ? '买家已撤回'
+                : item.reserve.status === 'rejected' ? '卖家已婉拒'
+                : item.reserve.status === 'closed' ? '卖家已预留给其他买家'
+                : item.reserve.status === 'cancelled' ? '预留已取消，物品重新开放'
+                : item.reserve.status === 'expired' ? '预留已到期，物品重新开放'
+                : '已成交'}}
+            </view>
+          </view>
+        </view>
+
         <!-- 面交卡片（440rpx，§4.4：头部弱化 + 📍🕐📝 内容行 + 状态区） -->
         <view wx:if="{{item.type === 'meet'}}" class="msg-row {{item.mine ? 'mine' : ''}}">
           <view class="meet-card">

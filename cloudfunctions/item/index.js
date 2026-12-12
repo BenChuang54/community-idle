@@ -37,6 +37,126 @@ async function attachSellers(items) {
   }
 }
 
+
+// ---------- 预留交易（M2 补项）：申请 24h 有效，卖家确认后锁定 48h ----------
+// 并发只锁一人：卖家确认走条件更新 CAS（where status=onsale → reserved），updated===1 才成功
+// 到期释放：懒过期（list/detail/申请入口逐条校验）+ reserveSweeper 定时清扫，两层并存
+const APPLY_TTL = 24 * 3600 * 1000
+const LOCK_TTL = 48 * 3600 * 1000
+
+// reservations 集合兜底建表（幂等）
+async function ensureReservations() {
+  try {
+    await db.collection('reservations').count()
+  } catch (e) {
+    try { await db.createCollection('reservations') } catch (e2) {}
+  }
+}
+
+// 打开（或复用）买家-卖家会话，逻辑对齐 chat.open
+async function ensureChat(itemId, item, buyerOpenid) {
+  const found = await db.collection('chats').where({ itemId, participants: buyerOpenid }).limit(1).get()
+  if (found.data.length > 0) {
+    const chat = found.data[0]
+    await db.collection('chats').doc(chat._id).update({ data: { ['unread.' + buyerOpenid]: 0 } })
+    return { chatId: chat._id, created: false }
+  }
+  const now = Date.now()
+  const addRes = await db.collection('chats').add({
+    data: {
+      itemId,
+      itemTitle: item.title,
+      itemImage: (item.images && item.images[0]) || '',
+      itemPrice: item.price,
+      itemFree: !!item.free,
+      buyer: { openid: buyerOpenid, nickname: '', avatarUrl: '' },
+      seller: { openid: item.openid, nickname: item.nickname || '', avatarUrl: item.avatarUrl || '' },
+      participants: [buyerOpenid, item.openid],
+      lastMsg: { type: 'text', text: '', at: now },
+      unread: {},
+      meetStatus: 'none',
+      createdAt: now,
+      updatedAt: now,
+    },
+  })
+  return { chatId: addRes._id, created: true }
+}
+
+// 会话内写消息（默认文本，extra 可覆盖 type/reserve 等），并回写 lastMsg
+async function pushMsg(chatId, from, text, extra) {
+  const now = Date.now()
+  const data = Object.assign(
+    { chatId, from, type: 'text', text, imageFileID: '', meet: null, createdAt: now },
+    extra || {}
+  )
+  const add = await db.collection('messages').add({ data })
+  await db
+    .collection('chats')
+    .doc(chatId)
+    .update({ data: { lastMsg: { type: data.type, text, at: now }, updatedAt: now } })
+  return add._id
+}
+
+// 预留申请卡状态同步（卡片随状态流转更新，双方聊天里即时可见）
+async function updateReserveCard(r, status) {
+  if (!r.cardMsgId || !r.chatId) return
+  try {
+    await db.collection('messages').doc(r.cardMsgId).update({
+      data: { ['reserve.status']: status, ['reserve.lockedUntil']: r.lockedUntil || 0 },
+    })
+  } catch (e) {}
+}
+
+// 会话内未完结面交邀请统一关闭（预留取消/到期后不留脏 pending 卡）
+async function closePendingMeets(chatId) {
+  if (!chatId) return
+  const res = await db.collection('messages').where({ chatId, type: 'meet', 'meet.status': 'pending' }).get()
+  for (const m of res.data) {
+    await db.collection('messages').doc(m._id).update({ data: { 'meet.status': 'declined' } })
+  }
+  if (res.data.length) {
+    await db.collection('chats').doc(chatId).update({ data: { meetStatus: 'declined', updatedAt: Date.now() } })
+  }
+}
+
+// 结束某物品的全部 pending/active 预留（lock 释放/成交/取消后调用），发系统消息并清理面交卡
+async function finishReservation(itemId, status, reason) {
+  await ensureReservations()
+  const res = await db.collection('reservations').where({ itemId, status: _.in(['pending', 'active']) }).get()
+  for (const r of res.data) {
+    await db.collection('reservations').doc(r._id).update({
+      data: { status, closedAt: Date.now(), ...(reason ? { closedReason: reason } : {}) },
+    })
+    await updateReserveCard(r, status)
+    if (r.chatId) {
+      const text =
+        status === 'expired'
+          ? '预留已到期，物品重新开放'
+          : status === 'done'
+            ? '已成交，预留完成'
+            : '预留已结束' + (reason ? '：' + reason : '')
+      await pushMsg(r.chatId, r.buyer, text)
+    }
+    if (status === 'expired' || status === 'cancelled') await closePendingMeets(r.chatId)
+  }
+}
+
+// 懒过期释放：reserved 且 reservedUntil 已过 → CAS 置回在售 + 结束预留。传引用就地修正字段
+async function lazyReleaseItem(item) {
+  if (item.status !== 'reserved' || !(item.reservedUntil > 0 && item.reservedUntil < Date.now())) return item
+  const upd = await db
+    .collection('items')
+    .where({ _id: item._id, status: 'reserved' })
+    .update({ data: { status: 'onsale', reservedBy: '', reservedUntil: 0, updatedAt: Date.now() } })
+  if (upd.stats && upd.stats.updated === 1) {
+    await finishReservation(item._id, 'expired')
+    item.status = 'onsale'
+    item.reservedBy = ''
+    item.reservedUntil = 0
+  }
+  return item
+}
+
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext()
   if (!OPENID) return fail('获取 openid 失败')
@@ -90,7 +210,7 @@ exports.main = async (event) => {
 
     // ---------- 列表 / 搜索（首页瀑布流 + 搜索页共用） ----------
     if (action === 'list') {
-      const where = { status: 'onsale', hidden: false }
+      const where = { status: _.in(['onsale', 'reserved']), hidden: false } // reserved 也进列表，前端打「已预留」标（懒过期在下方逐条校正）
       if (event.category && event.category !== '全部') where.category = String(event.category)
       if (event.free === true) where.free = true
       const kw = String(event.keyword || '').trim()
@@ -116,7 +236,15 @@ exports.main = async (event) => {
         const u = await db.collection('users').where({ openid: OPENID }).limit(1).get()
         favIds = (u.data[0] && u.data[0].favorites) || []
       } catch (e) {}
-      const items = res.data.map((it) => Object.assign(decorate(it), { favorited: favIds.includes(it._id) }))
+      const items = []
+      for (const raw of res.data) {
+        const it = Object.assign(decorate(raw), { favorited: favIds.includes(raw._id) })
+        // 预留懒过期兜底：到期未清扫的 reserved 当场释放，避免列表误显「已预留」
+        if (it.status === 'reserved' && it.reservedUntil > 0 && it.reservedUntil < Date.now()) {
+          await lazyReleaseItem(it)
+        }
+        items.push(it)
+      }
       await attachSellers(items)
       return ok({ items, hasMore: res.data.length >= PAGE_SIZE })
     }
@@ -125,8 +253,9 @@ exports.main = async (event) => {
     if (action === 'detail') {
       const itemId = String(event.itemId || '')
       const res = await db.collection('items').doc(itemId).get()
-      const item = res.data
+      let item = res.data
       if (!item) return fail('物品不存在或已删除')
+      item = await lazyReleaseItem(item)
 
       let favorited = false
       try {
@@ -144,7 +273,31 @@ exports.main = async (event) => {
         sellerOnSale = c.total
       } catch (e) {}
       await attachSellers([item])
-      return ok({ item: Object.assign(decorate(item), { favorited }), sellerOnSale })
+      // 预留上下文：卖家=待处理申请列表；买家=自己最新 pending/active 申请；其他人=仅状态
+      const mine = item.openid === OPENID
+      let reserve = { role: mine ? 'seller' : 'other', pending: [], mine: null }
+      const now = Date.now()
+      if (mine) {
+        const pend = await db.collection('reservations').where({ itemId, status: 'pending' }).orderBy('createdAt', 'desc').limit(20).get()
+        const buyers = Array.from(new Set(pend.data.map((r) => r.buyer)))
+        const byOpenid = {}
+        if (buyers.length) {
+          const us = await db.collection('users').where({ openid: _.in(buyers) }).limit(100).get()
+          for (const u of us.data) byOpenid[u.openid] = u
+        }
+        reserve.pending = pend.data.map((r) => {
+          const u = byOpenid[r.buyer] || {}
+          return Object.assign({}, r, { nickname: u.nickname || '', avatarUrl: u.avatarUrl || '', building: u.building || '' })
+        })
+      } else {
+        const my = await db.collection('reservations').where({ itemId, buyer: OPENID, status: _.in(['pending', 'active']) }).orderBy('createdAt', 'desc').limit(1).get()
+        reserve.mine = my.data[0] || null
+      }
+      // 非参与方不下发预留买家身份与截止时间
+      const isParticipant = mine || (reserve.mine && reserve.mine.status === 'active')
+      const safeItem = Object.assign(decorate(item), { favorited })
+      if (!isParticipant) { delete safeItem.reservedBy; delete safeItem.reservedUntil }
+      return ok({ item: safeItem, sellerOnSale, reserve, serverNow: now })
     }
 
     // ---------- 我的发布（全部状态，含被屏蔽的，客户端展示原因） ----------
@@ -167,9 +320,21 @@ exports.main = async (event) => {
       const itemId = String(event.itemId || '')
       const sold = event.sold !== false
       const found = await db.collection('items').doc(itemId).get()
-      if (!found.data || found.data.openid !== OPENID) return fail('只能操作自己的物品')
+      const item = found.data
+      if (!item || item.openid !== OPENID) return fail('只能操作自己的物品')
+      const now = Date.now()
+      if (item.status === 'reserved') {
+        if (sold) {
+          // 预留中直接标成交：预留置 done
+          await finishReservation(itemId, 'done')
+        } else {
+          // 预留中重新上架 = 取消预留并重新开放
+          const rel = await db.collection('items').where({ _id: itemId, status: 'reserved' }).update({ data: { status: 'onsale', reservedBy: '', reservedUntil: 0, updatedAt: now } })
+          if (rel.stats.updated === 1) await finishReservation(itemId, 'cancelled', '卖家取消预留')
+        }
+      }
       await db.collection('items').doc(itemId).update({
-        data: { status: sold ? 'sold' : 'onsale', updatedAt: Date.now() },
+        data: { status: sold ? 'sold' : 'onsale', updatedAt: now },
       })
       return ok(null, sold ? '已标记卖出' : '已重新上架')
     }
@@ -215,6 +380,129 @@ exports.main = async (event) => {
       const u = await db.collection('users').where({ openid: OPENID }).limit(1).get()
       const favCount = ((u.data[0] && u.data[0].favorites) || []).length
       return ok({ onSale: onSale.total, sold: sold.total, favorited: favCount })
+    }
+
+
+    // ---------- 预留：买家申请（24h 内有效，不锁物品） ----------
+    if (action === 'reserveApply') {
+      await ensureReservations()
+      const itemId = String(event.itemId || '')
+      let item = (await db.collection('items').doc(itemId).get()).data
+      if (!item) return fail('物品不存在或已删除')
+      item = await lazyReleaseItem(item)
+      if (item.openid === OPENID) return fail('不能申请自己的物品')
+      if (item.status === 'reserved') return fail('物品已被预留，暂时不能申请')
+      if (item.status !== 'onsale' || item.hidden) return fail('物品当前不可申请')
+      const dupe = await db.collection('reservations').where({ itemId, buyer: OPENID, status: _.in(['pending', 'active']) }).count()
+      if (dupe.total > 0) return fail('你已有进行中的预留申请')
+      let price = null
+      if (event.price !== undefined && event.price !== null && event.price !== '') {
+        price = Number(event.price)
+        if (!Number.isFinite(price) || price < 0 || price > 999999) return fail('价格无效')
+        price = Math.round(price * 100) / 100
+      }
+      const now = Date.now()
+      const chat = await ensureChat(itemId, item, OPENID)
+      const add = await db.collection('reservations').add({
+        data: {
+          itemId,
+          itemTitle: item.title,
+          buyer: OPENID,
+          seller: item.openid,
+          price,
+          status: 'pending',
+          chatId: chat.chatId,
+          createdAt: now,
+          expiresAt: now + APPLY_TTL,
+          confirmedAt: 0,
+          lockedUntil: 0,
+        },
+      })
+      const label = price !== null ? '申请预留（约定价 ¥' + price + '）' : '申请预留'
+      const cardMsgId = await pushMsg(chat.chatId, OPENID, label, {
+        type: 'reserve',
+        reserve: { reservationId: add._id, status: 'pending', price, expiresAt: now + APPLY_TTL, lockedUntil: 0 },
+      })
+      await db.collection('reservations').doc(add._id).update({ data: { cardMsgId } })
+      return ok({ reservationId: add._id }, '申请已提交，等待卖家确认（24小时内有效）')
+    }
+
+    // ---------- 预留：买家撤回（仅 pending） ----------
+    if (action === 'reserveWithdraw') {
+      await ensureReservations()
+      const id = String(event.reservationId || '')
+      const r = (await db.collection('reservations').doc(id).get()).data
+      if (!r || r.buyer !== OPENID) return fail('无权操作该申请')
+      if (r.status !== 'pending') return fail('该申请已处理')
+      if (r.expiresAt < Date.now()) {
+        await db.collection('reservations').doc(id).update({ data: { status: 'expired', closedAt: Date.now() } })
+        return fail('申请已过期')
+      }
+      await db.collection('reservations').doc(id).update({ data: { status: 'withdrawn', closedAt: Date.now() } })
+      await updateReserveCard(r, 'withdrawn')
+      if (r.chatId) await pushMsg(r.chatId, OPENID, '买家撤回了预留申请')
+      return ok(null, '已撤回申请')
+    }
+
+    // ---------- 预留：卖家确认 / 婉拒（确认 = CAS 锁定唯一节点） ----------
+    if (action === 'reserveRespond') {
+      await ensureReservations()
+      const id = String(event.reservationId || '')
+      const accept = event.accept !== false
+      const r = (await db.collection('reservations').doc(id).get()).data
+      if (!r || r.seller !== OPENID) return fail('无权操作该申请')
+      if (r.status !== 'pending') return fail('该申请已处理')
+      if (r.expiresAt < Date.now()) {
+        await db.collection('reservations').doc(id).update({ data: { status: 'expired', closedAt: Date.now() } })
+        await updateReserveCard(r, 'expired')
+        return fail('该申请已过期')
+      }
+      const now = Date.now()
+      if (!accept) {
+        await db.collection('reservations').doc(id).update({ data: { status: 'rejected', closedAt: now } })
+        await updateReserveCard(r, 'rejected')
+        if (r.chatId) await pushMsg(r.chatId, r.buyer, '卖家婉拒了预留申请')
+        return ok(null, '已婉拒')
+      }
+      // CAS：仅当物品仍在售才锁定；并发确认/已下架时 updated=0，直接失败让卖家刷新
+      const cas = await db
+        .collection('items')
+        .where({ _id: r.itemId, status: 'onsale' })
+        .update({ data: { status: 'reserved', reservedBy: r.buyer, reservedUntil: now + LOCK_TTL, updatedAt: now } })
+      if (!cas.stats || cas.stats.updated !== 1) return fail('物品状态已变化，请刷新后重试')
+      await db.collection('reservations').doc(id).update({ data: { status: 'active', confirmedAt: now, lockedUntil: now + LOCK_TTL } })
+      await updateReserveCard(Object.assign({}, r, { lockedUntil: now + LOCK_TTL }), 'active')
+      // 其余 pending 申请全部结束，不排队不复活
+      const others = await db.collection('reservations').where({ itemId: r.itemId, status: 'pending', buyer: _.neq(r.buyer) }).get()
+      for (const o of others.data) {
+        await db.collection('reservations').doc(o._id).update({ data: { status: 'closed', closedAt: now, closedReason: '卖家已预留给其他买家' } })
+        await updateReserveCard(o, 'closed')
+        if (o.chatId) await pushMsg(o.chatId, o.buyer, '卖家已预留给其他买家')
+      }
+      if (r.chatId) await pushMsg(r.chatId, r.seller, '卖家确认预留，48 小时内有效，请在预留期内面交')
+      return ok({ lockedUntil: now + LOCK_TTL }, '已确认预留（48小时内有效）')
+    }
+
+    // ---------- 预留：取消（双方均可，active 释放回在售） ----------
+    if (action === 'reserveCancel') {
+      await ensureReservations()
+      const id = String(event.reservationId || '')
+      const r = (await db.collection('reservations').doc(id).get()).data
+      if (!r || (r.buyer !== OPENID && r.seller !== OPENID)) return fail('无权操作该申请')
+      if (r.status !== 'pending' && r.status !== 'active') return fail('该申请已处理')
+      const now = Date.now()
+      if (r.status === 'active') {
+        const rel = await db
+          .collection('items')
+          .where({ _id: r.itemId, status: 'reserved', reservedBy: r.buyer })
+          .update({ data: { status: 'onsale', reservedBy: '', reservedUntil: 0, updatedAt: now } })
+        if (!rel.stats || rel.stats.updated !== 1) return fail('物品状态已变化，请刷新后重试')
+        await closePendingMeets(r.chatId)
+      }
+      await db.collection('reservations').doc(id).update({ data: { status: 'cancelled', closedAt: now, closedReason: OPENID === r.buyer ? '买家取消' : '卖家取消' } })
+      await updateReserveCard(r, 'cancelled')
+      if (r.chatId) await pushMsg(r.chatId, OPENID, '预留已取消，物品重新开放')
+      return ok(null, '已取消预留，物品重新开放')
     }
 
     return fail('未知操作: ' + action)

@@ -250,7 +250,7 @@
 .r-btns { display: flex; gap: var(--sp-1); }
 .reserve-btn {
   flex: none;
-  width: 200rpx !important;
+  width: 240rpx !important;
   height: 88rpx;
   line-height: 88rpx;
   margin-right: var(--sp-2);

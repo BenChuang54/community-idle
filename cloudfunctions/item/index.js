@@ -583,8 +583,9 @@ exports.main = async (event) => {
           if (o.closedReason !== '卖家已预留给其他买家' || !(o.closedAt >= confirmedAt - 1000)) continue
           since = o.closedAt
         }
-        await updateReserveCard(o, 'closed')
-        if (o.chatId) await pushMsgOnce(o.chatId, o.buyer, '卖家已预留给其他买家', since)
+        // 卡片即状态记录：卡片更新成功不再重复发普通文字（与其他分支同规则）
+        const cardOk = await updateReserveCard(o, 'closed')
+        if (!cardOk && o.chatId) await pushMsgOnce(o.chatId, o.buyer, '卖家已预留给其他买家', since)
       }
       // 确认通知：卡片已更新即以卡片为状态记录不重复发文字；无卡（首次运行前异常残留）才按锚点补发恰一次
       if (r.chatId && !cardOk) await pushMsgOnce(r.chatId, r.seller, '卖家确认预留，48 小时内有效，请在预留期内面交', confirmedAt)

@@ -122,7 +122,7 @@
         hover-class="reserve-btn-hp"
         aria-label="申请预留该物品"
         bindtap="onReserveApply"
-      >🔒 预留</button>
+      >🔒 申请预留</button>
       <button
         class="btn primary chat-btn {{btnState === 'off' || btnState === 'sold' ? 'btn-off' : ''}}"
         aria-label="联系卖家聊天"

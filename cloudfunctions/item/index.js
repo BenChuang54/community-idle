@@ -1,6 +1,7 @@
 // cloudfunctions/item/index.js — 物品域：发布/列表(含搜索)/详情/我的发布/标记卖出/收藏
 // 统一返回 {ok, msg, data}；M2 内容安全审核在客户端 utils/moderation 预检，服务端 msgSecCheck M3 接入
 const cloud = require('wx-server-sdk')
+const crypto = require('crypto')
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const db = cloud.database()
@@ -119,27 +120,49 @@ async function closePendingMeets(chatId) {
   }
 }
 
-// 通知恰一次：按 (chatId, from, text, createdAt>=since-1s) 查重——中断续跑补发漏发的通知，重试不重发
+// 到期通知统一文本（恰一次去重的 key 之一，多处发送必须同文同源）
+const EXPIRED_TEXT = '预留已到期，物品重新开放'
+
+// 通知恰一次（并发安全）：先查消息是否已发，再以确定性 _id 占坑（占坑失败的并发调用方不发）。
+// 占坑后发送失败则释放坑位，保证后续重试仍可补发——查重+占坑双保险堵住「两次查询同时未命中」竞态
 async function pushMsgOnce(chatId, from, text, since) {
   if (!chatId) return
-  if (since) {
-    const dup = await db.collection('messages').where({ chatId, from, text, createdAt: _.gte(since - 1000) }).count()
-    if (dup.total > 0) return
+  if (!since) return pushMsg(chatId, from, text)
+  const dup = await db.collection('messages').where({ chatId, from, text, createdAt: _.gte(since - 1000) }).count()
+  if (dup.total > 0) return
+  const slotId = 'ntf-' + crypto.createHash('sha1').update(chatId + '|' + from + '|' + text + '|' + Math.floor((since - 1000) / 60000)).digest('hex')
+  let claimed = true
+  try {
+    await db.collection('config').add({ data: { _id: slotId, chatId, from, text, createdAt: Date.now() } })
+  } catch (e) {
+    claimed = false // 坑位已占：并发重试已受理，不重发
   }
-  return pushMsg(chatId, from, text)
+  if (!claimed) return
+  try {
+    return await pushMsg(chatId, from, text)
+  } catch (e) {
+    try { await db.collection('config').doc(slotId).remove() } catch (e2) {} // 释放坑位，重试可补发
+    throw e
+  }
 }
 
-// 兜底恢复：active 预留已过锁定截止但物品已被他方释放（上次释放调用的清理阶段中断残留）。
-// 条件更新终结预留（并发详情读/sweeper 只有一家命中），补卡片、到期通知与面交卡清理
+// 兜底恢复：到期预留的清理中断残留。两种残态均可恢复：
+// ① active 已过锁定截止（物品已被他方释放）→ 条件更新终结后清理
+// ② 已被上次调用置 expired 但卡片/通知/面交卡未完成（无 cleanupDone 标记）→ 直接补清理
 async function recoverStaleReservation(r) {
-  const done = await db
-    .collection('reservations')
-    .where({ _id: r._id, status: 'active' })
-    .update({ data: { status: 'expired', closedAt: Date.now(), closedReason: '预留到期' } })
-  if (!(done.stats && done.stats.updated === 1)) return false
+  if (r.status === 'active') {
+    const done = await db
+      .collection('reservations')
+      .where({ _id: r._id, status: 'active' })
+      .update({ data: { status: 'expired', closedAt: Date.now(), closedReason: '预留到期' } })
+    if (!(done.stats && done.stats.updated === 1)) return false
+  } else if (r.cleanupDone) {
+    return false // 已清理完成，无需恢复
+  }
   await updateReserveCard(r, 'expired')
-  await pushMsgOnce(r.chatId, r.buyer, '预留已到期，物品重新开放', r.lockedUntil)
+  await pushMsgOnce(r.chatId, r.buyer, EXPIRED_TEXT, r.lockedUntil)
   await closePendingMeets(r.chatId)
+  await db.collection('reservations').doc(r._id).update({ data: { cleanupDone: true } })
   return true
 }
 
@@ -158,13 +181,15 @@ async function finishReservation(itemId, status, reason, reservationId) {
     if (r.chatId) {
       const text =
         status === 'expired'
-          ? '预留已到期，物品重新开放'
+          ? EXPIRED_TEXT
           : status === 'done'
             ? '已成交，预留完成'
             : '预留已结束' + (reason ? '：' + reason : '')
       await pushMsg(r.chatId, r.buyer, text)
     }
     if (status === 'expired' || status === 'cancelled') await closePendingMeets(r.chatId)
+    // 清理完成标记：中断后 sweeper/读路径恢复据此补齐（已标记则不重复清理）
+    await db.collection('reservations').doc(r._id).update({ data: { cleanupDone: true } })
   }
 }
 
@@ -322,7 +347,7 @@ exports.main = async (event) => {
       } else {
         const my = await db.collection('reservations').where({ itemId, buyer: OPENID, status: _.in(['pending', 'active']) }).orderBy('createdAt', 'desc').limit(1).get()
         reserve.mine = my.data[0] || null
-        // 兜底恢复：active 已过锁定截止但物品已被他方释放（上次释放的清理阶段中断残留）→ 读路径补终结+清理
+        // 兜底恢复①：active 已过锁定截止但物品已被他方释放（上次释放的清理阶段中断残留）
         if (
           reserve.mine && reserve.mine.status === 'active' &&
           reserve.mine.lockedUntil > 0 && reserve.mine.lockedUntil < now &&
@@ -331,6 +356,13 @@ exports.main = async (event) => {
           await recoverStaleReservation(reserve.mine)
           reserve.mine.status = 'expired'
           reserve.mine.closedReason = '预留到期'
+        }
+        // 兜底恢复②：expired 但清理未完成（上次清理中断残留，mine 主查询不取）→ 读路径补清理，前端口径不变
+        if (!reserve.mine) {
+          const stale = await db.collection('reservations')
+            .where({ itemId, buyer: OPENID, status: 'expired', cleanupDone: _.neq(true), lockedUntil: _.lt(now) })
+            .limit(1).get()
+          if (stale.data[0]) await recoverStaleReservation(stale.data[0])
         }
       }
       // 非参与方不下发预留买家身份与截止时间
